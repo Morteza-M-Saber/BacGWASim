@@ -36,7 +36,6 @@ Between parenthesis the versions the script was tested against:
 - `pandas` (1.1.5)
 - `matplotlib` (3.5.1)
 - `DendroPy` (5.1.3)
-- `pyvcf` (0.6.8)
 - `PyYAML` (6.0.2)
 - `snakemake` (5.31.1)
 - `bcftools` (1.10.2)

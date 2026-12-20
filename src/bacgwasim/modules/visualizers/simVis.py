@@ -5,7 +5,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scipy.cluster.hierarchy as sch
-import vcf
 
 mpl.rc("font", weight="bold")
 
@@ -204,10 +203,28 @@ CausalList = pd.read_csv(input_par, sep="\t")["QTL"].to_list()
 
 # 4) Iterate over samples present in the phylogenetic tree
 pheno_dict = {sample: ["Null"] * len(CausalList) for sample in samples}
-vcf_reader = vcf.Reader(open(input_vcf, "r"))
-for records in vcf_reader:
+
+
+def read_vcf_genotypes(path):
+    """Yield (variant ID, {sample: GT}) for each record of a VCF file."""
+    with open(path) as fh:
+        for line in fh:
+            if line.startswith("##"):
+                continue
+            fields = line.rstrip("\n").split("\t")
+            if line.startswith("#CHROM"):
+                sample_names = fields[9:]
+                continue
+            gt_index = fields[8].split(":").index("GT")
+            genotypes = {
+                name: value.split(":")[gt_index] for name, value in zip(sample_names, fields[9:])
+            }
+            yield fields[2], genotypes
+
+
+for variant_id, genotypes in read_vcf_genotypes(input_vcf):
     for SamplesNow in samples:
-        GT = records.genotype(SamplesNow)["GT"]
+        GT = genotypes[str(SamplesNow)]
         if GT == "0":
             GTUpdate = -1
         elif GT == "1":
@@ -217,7 +234,7 @@ for records in vcf_reader:
                 "The identified status of the marker %s is not appropriate "
                 "for bacterial polymorphism" % GT
             )
-        pheno_dict[SamplesNow][CausalList.index(records.ID)] = GTUpdate
+        pheno_dict[SamplesNow][CausalList.index(variant_id)] = GTUpdate
 
 
 # Creating tree and pdm

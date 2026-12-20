@@ -18,7 +18,6 @@ dependencies = [
     "pandas",
     "matplotlib>=3.4",
     "dendropy",
-    "pyvcf",
     "pyyaml",
     "snakemake<8",
 ]
