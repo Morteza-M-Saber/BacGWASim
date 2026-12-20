@@ -33,13 +33,15 @@ Homepage = "https://github.com/Morteza-M-Saber/BacGWASim"
 Paper = "https://doi.org/10.1099/mgen.0.000337"
 
 [project.scripts]
-BacGWASim = "BacGWASim.main:main"
+BacGWASim = "bacgwasim.main:main"
+bacgwasim = "bacgwasim.main:main"
 
 [tool.setuptools]
-packages = ["BacGWASim"]
+package-dir = { "" = "src" }
+packages = ["bacgwasim"]
 
 [tool.setuptools.dynamic]
-version = { attr = "BacGWASim.__version__" }
+version = { attr = "bacgwasim.__version__" }
 
 [tool.setuptools.package-data]
-BacGWASim = ["Snakefile", "*.yaml", "modules/**/*.smk", "modules/**/*.py"]
+bacgwasim = ["Snakefile", "*.yaml", "modules/**/*.smk", "modules/**/*.py"]

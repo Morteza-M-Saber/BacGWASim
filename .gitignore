@@ -5,5 +5,5 @@
 build/
 dist/
 __pycache__/
-BacGWASim/__pycache__/
-BacGWASim.egg-info/
+src/bacgwasim/__pycache__/
+*.egg-info/

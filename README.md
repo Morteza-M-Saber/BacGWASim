@@ -62,13 +62,13 @@ mamba env create --file requirements.yaml
 3. Build the python package.
 
 ```bash
-python setup.py build install
+pip install .
 ```
 
 4. Edit config file, or use the command-line to pass arguments to BacGWASim.
 
 ```
-vim configfile.yaml
+vim src/bacgwasim/configfile.yaml
 ```
 
 5. Execute workflow, determine number of available cpu cores for parallelization

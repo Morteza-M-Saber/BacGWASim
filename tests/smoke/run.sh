@@ -8,7 +8,7 @@ WORK=${1:?usage: run.sh <work_dir> [cores]}
 CORES=${2:-2}
 mkdir -p "$WORK"
 cd "$WORK"
-export PYTHONPATH="$SRC${PYTHONPATH:+:$PYTHONPATH}"
-python -m BacGWASim.main --config "$SRC/tests/smoke/config.yaml" \
+export PYTHONPATH="$SRC/src${PYTHONPATH:+:$PYTHONPATH}"
+python -m bacgwasim.main --config "$SRC/tests/smoke/config.yaml" \
     --output-dir smoke_results --cores "$CORES" --latency-wait 30
 python "$SRC/tests/smoke/check.py" smoke_results
