@@ -21,7 +21,8 @@ rule phenSim:
         "{output_dir}/logs/phenSim.{replication_index}.log"
     run:
         if config["phen_type"] == "cc":
-          simu = "--simu-cc {config[case]} {config[control]}"
+          # prevalence (--simu-k) only applies to case-control traits
+          simu = "--simu-cc {config[case]} {config[control]} --simu-k {config[disease_prevalence]}"
         elif config["phen_type"] == "quant":
           simu = "--simu-qt"
         # GCTA seed per (random_seed, replicate), kept within int32
@@ -32,7 +33,6 @@ rule phenSim:
           "--bfile {params.plink_input} "
           "--simu-causal-loci {input.causal} "
           "--simu-hsq {config[heritability]} "
-          "--simu-k {config[disease_prevalence]} "
           "--simu-seed {seed} "
           "--out {params.gcta_output} "
           + simu
