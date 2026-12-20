@@ -7,7 +7,7 @@ name = "BacGWASim"
 dynamic = ["version"]
 description = "A simulator for bacterial machine learning and genome-wide association studies."
 readme = "README.md"
-license = "MIT"
+license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Masih M. Saber", email = "morteza.mahmoudisaber@gmail.com" }]
 requires-python = ">=3.11"

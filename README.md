@@ -202,3 +202,7 @@ Genome-wide Linkage disequilibrium is one of the main features of bacterial popu
 ![alt text](docs/images/LDRangeComparison.png)
 
 The distribution of linkage, measured as r2 scores binned into three categories, is shown as a function of distance in the genome, in units of kilobase pairs, within genomes of simulated (left panels) and real (right panels) bacteria.
+
+# License
+
+BacGWASim is licensed under the GNU General Public License v3.0 or later (see [LICENSE](LICENSE)). Releases up to v2.2.0 were MIT-licensed.
