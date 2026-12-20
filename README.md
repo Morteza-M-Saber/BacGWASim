@@ -167,13 +167,13 @@ BacGWASim also outputs the simulated genotype in vcf format and phenotypes in gc
 BacGWASim graphs the simulated genotype-phenotypes as color-coded phylogenetic tree and causal variants presence-absence as heat-map.
 
 1. Simulation of a population of size 40 with 50 segregating sites as causal variants.
-   ![alt text](https://github.com/Morteza-M-Saber/BacGWASim/blob/master/Img/mytree40_50.png)
+   ![alt text](docs/images/mytree40_50.png)
 
 2. Simulation of a population of size 100 with 50 segregating sites as causal variants.
-   ![alt text](https://github.com/Morteza-M-Saber/BacGWASim/blob/master/Img/mytree100_50.png)
+   ![alt text](docs/images/mytree100_50.png)
 
 3. Simulation of a population of size 500 with 10 segregating sites as causal variants.
-   ![alt text](https://github.com/Morteza-M-Saber/BacGWASim/blob/master/Img/mytree500_10.png)
+   ![alt text](docs/images/mytree500_10.png)
 
 # Verification
 
@@ -181,6 +181,6 @@ With implemented evolutionary models and parameters for simulation of phylogenet
 
 Genome-wide Linkage disequilibrium is one of the main features of bacterial population due to their clonal expansion. However, the genome-wide LD can be disrupted by homologous recombination which occur in bacteria in various degrees depending on the species. LD plots show that BacGWASim correctly captures the genome-wide LD while no recombination is simulated with decreasing LD levels in proportion with rate of homologous recombination simulated
 
-![alt text](https://github.com/Morteza-M-Saber/BacGWASim/blob/master/Img/LDRangeComparison.png)
+![alt text](docs/images/LDRangeComparison.png)
 
 The distribution of linkage, measured as r2 scores binned into three categories, is shown as a function of distance in the genome, in units of kilobase pairs, within genomes of simulated (left panels) and real (right panels) bacteria.
