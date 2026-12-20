@@ -1,8 +1,9 @@
 import argparse
 import os
+import subprocess
 import sys
+import tempfile
 
-import snakemake
 import yaml
 
 from . import __version__
@@ -256,15 +257,29 @@ def main(sysargs=sys.argv[1:]):
     # Saving the modified config file in the results
     config2file(config)
 
-    # Running snakemake
-    snakemake.snakemake(
-        snakefile=snakefile_path,
-        config=config,
-        forceall=True,
-        cores=config["cores"],
-        latency_wait=config["latency_wait"],
-    )
+    # Running snakemake through its command line (stable across Snakemake versions)
+    with tempfile.NamedTemporaryFile("w", suffix=".yaml", delete=False) as handle:
+        yaml.safe_dump(config, handle)
+        resolved_config = handle.name
+    cmd = [
+        sys.executable,
+        "-m",
+        "snakemake",
+        "--snakefile",
+        snakefile_path,
+        "--configfile",
+        resolved_config,
+        "--forceall",
+        "--cores",
+        str(config["cores"]),
+        "--latency-wait",
+        str(config["latency_wait"]),
+    ]
+    try:
+        return subprocess.run(cmd).returncode
+    finally:
+        os.remove(resolved_config)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

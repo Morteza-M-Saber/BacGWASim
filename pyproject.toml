@@ -19,7 +19,7 @@ dependencies = [
     "matplotlib>=3.4",
     "dendropy",
     "pyyaml",
-    "snakemake<8",
+    "snakemake",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

@@ -4,8 +4,6 @@ Created on Tue Jun  6 13:37:32 2018
 
 @author: morte
 """
-from snakemake import shell
-
 
 rule phenSim:
     input:
