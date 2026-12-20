@@ -3,18 +3,17 @@
 
 # BacGWASim
 
-A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v2.2.0, in development)
+A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v2.2.0)
 
 ---
 
 ## What's new in v2.2
 
-- Modern packaging (`pyproject.toml`, `src/` layout); install with `pip install .`
-- New lowercase command alias: `bacgwasim` (`BacGWASim` still works)
-- Smoke test (`tests/smoke/`) and code style checks (ruff, pre-commit)
-- Same simulation results as v2.1.1 for the same config and seed
-
-Bioconda still ships v2.1.1 until v2.2.0 is released.
+- Works with current tools: Python 3.11+, Snakemake 8/9, pandas 3, NumPy 2 (`pyvcf` no longer needed)
+- `random_seed` now makes the whole run reproducible (genomes, causal variants, phenotypes, plots)
+- Fixes: non-integer odds ratios, `num_var` errors, case/control counts, clear config errors, failed runs exit non-zero
+- Modern packaging (`pip install .`), `bacgwasim` command alias, smoke test
+- Genomes identical to v2.1.1 for the same seed; phenotypes differ (v2.1.1 did not seed them)
 
 ## Motivation
 
@@ -30,17 +29,17 @@ Original BacGWASim implementation paper: `Saber, Morteza M., Shapiro, B Jesse` [
 
 Between parenthesis the versions the script was tested against:
 
-- `python` (3.8)
-- `numpy` (1.19.2)
-- `scipy` (1.5.2)
-- `pandas` (1.1.5)
-- `matplotlib` (3.5.1)
+- `python` 3.11+ (3.15)
+- `numpy` (2.5)
+- `scipy` (1.18)
+- `pandas` (3.1)
+- `matplotlib` 3.7+ (3.11)
 - `DendroPy` (5.1.3)
-- `PyYAML` (6.0.2)
-- `snakemake` (5.31.1)
-- `bcftools` (1.10.2)
-- `plink` (1.90b6.18)
-- `GCTA` (1.93.2beta)
+- `PyYAML` (6.0)
+- `snakemake` 8+ (9.27)
+- `bcftools` 1.11+ (1.25)
+- `plink` (1.9)
+- `GCTA` (1.94.1)
 - `snp-sites` (2.5.1)
 - `simbac` (0.1a)
 
@@ -104,7 +103,7 @@ mutation_rate: 0.06   # Mutation rate
 recomb_rate: 0.01     # Recombination rate
 maf: 0.01             # Minor allele frequency threshold of rare alleles to be discarded
 num_var: -1           # Number of simulated variants, if kept '-1', variant number will be solely a function of mutation rate
-random_seed: 1487     # Random seed for reproducibility of results
+random_seed: 1487     # Random seed; same seed + config = identical results
 
 # Phenotype simulation parameters
 phen_type: quant                      # Type of simulated phenotype,'cc':binary case-control, 'quant': quantitative
@@ -112,7 +111,7 @@ num_causal_var: 16                    # Number of causal markers
 causal_maf_min: 0.1                   # Minimum MinorAlleleFrequency of causal markers
 causal_maf_max: 0.4                   # Maximum MinorAlleleFrequency of causal markers
 causal_ld_max: 0.6                    # Maximum permitted r2 score between pairs of causal markers in window size of 1000 candidate causal markers meeting causal_maf_min and causal_maf_max thresholds
-effect_size_odr: 2,3,4,7,10,11,15,20  # Effect sizes of causal markers (.odds ratios) (comma separated, must be a multiple of num_causal_var)
+effect_size_odr: 2,3,4,7,10,11,15,20  # Effect sizes of causal markers (.odds ratios) (comma separated; num_causal_var must be a multiple of their count)
 phen_replication: 10                  # Number of phenotype replication sets
 heritability: 1                       # Heritability of phenotype
 disease_prevalence: 0.5               # Prevalence of phenotype

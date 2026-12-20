@@ -141,8 +141,8 @@ def main(sysargs=sys.argv[1:]):
         default=None,
         metavar="LIST",
         help=(
-            "Effect sizes of causal markers (.odds ratios) (comma separated, must be a multiple of "
-            "--num-causal-var)"
+            "Effect sizes of causal markers (.odds ratios) (comma separated; --num-causal-var "
+            "must be a multiple of their count)"
         ),
     )
     phen_group.add_argument(
