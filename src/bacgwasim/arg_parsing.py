@@ -22,9 +22,19 @@ def parsing_config(config):
     for param in are_percentages_inclusive:
         is_percentage_inclusive(param, config[param])
 
-    # effect_size_odr is multiple of num_causal_var
-    if config["num_causal_var"] % len(config["effect_size_odr"].split(",")):
-        raise ValueError("--effect-size-odr list length must be a multiple of --num-causal-var")
+    # effect_size_odr: comma-separated positive numbers (odds ratios);
+    # num_causal_var must be a multiple of how many there are
+    try:
+        odds_ratios = [float(x) for x in str(config["effect_size_odr"]).split(",")]
+    except ValueError:
+        raise ValueError("--effect-size-odr must be comma-separated numbers, e.g. 2,3,1.5") from None
+    if any(odr <= 0 for odr in odds_ratios):
+        raise ValueError("--effect-size-odr values (odds ratios) must be > 0")
+    if config["num_causal_var"] % len(odds_ratios):
+        raise ValueError(
+            "--num-causal-var (%d) must be a multiple of the number of --effect-size-odr values (%d)"
+            % (config["num_causal_var"], len(odds_ratios))
+        )
 
     # random_seed must be a non-negative int (numpy seeding)
     if not isinstance(config["random_seed"], int) or config["random_seed"] < 0:

@@ -14,7 +14,7 @@ rng = np.random.default_rng(
 
 snpList = []
 variantNums = int(iterationsPhen)
-effect_size_ODR = [int(item) for item in effectSize.split(",")]
+effect_size_ODR = [float(item) for item in str(effectSize).split(",")]
 with open(input_file, "r") as file:
     line = file.readline()
     while line:
