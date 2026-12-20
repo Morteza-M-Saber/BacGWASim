@@ -3,9 +3,18 @@
 
 # BacGWASim
 
-A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v2.1.1)
+A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v2.2.0, in development)
 
 ---
+
+## What's new in v2.2
+
+- Modern packaging (`pyproject.toml`, `src/` layout); install with `pip install .`
+- New lowercase command alias: `bacgwasim` (`BacGWASim` still works)
+- Smoke test (`tests/smoke/`) and code style checks (ruff, pre-commit)
+- Same simulation results as v2.1.1 for the same config and seed
+
+Bioconda still ships v2.1.1 until v2.2.0 is released.
 
 ## Motivation
 
@@ -21,18 +30,19 @@ Original BacGWASim implementation paper: `Saber, Morteza M., Shapiro, B Jesse` [
 
 Between parenthesis the versions the script was tested against:
 
-- `python` 3+ (3.6.12)
-- `numpy` (1.15.2)
-- `scipy` (1.1.0)
+- `python` (3.8)
+- `numpy` (1.19.2)
+- `scipy` (1.5.2)
 - `pandas` (1.1.5)
-- `DendroPy` (4.5.2)
+- `matplotlib` (3.5.1)
+- `DendroPy` (5.1.3)
 - `pyvcf` (0.6.8)
-- `snakemake`(5.31.1)
+- `snakemake` (5.31.1)
 - `bcftools` (1.10.2)
-- `plink` (1.9)
+- `plink` (1.90b6.18)
 - `GCTA` (1.93.2beta)
 - `snp-sites` (2.5.1)
-- `simbac` (commit `5015897`)
+- `simbac` (0.1a)
 
 ## Installation - Using conda
 BacGWASim is currently available on Bioconda. To install, run the following command. It is recommended to use `mamba` instead of `conda` for a quicker installation.
@@ -48,7 +58,7 @@ BacGWASim is build based on Snakemake and can be installed locally as following:
 1.  Clone workflow into working directory
 
 ```
-git clone https://github.com/Morteza-M-Saber/BacGWASim.
+git clone https://github.com/Morteza-M-Saber/BacGWASim
 cd BacGWASim
 ```
 
@@ -59,29 +69,29 @@ cd BacGWASim
 mamba env create --file requirements.yaml
 ```
 
-3. Build the python package.
+3. Install the python package.
 
 ```bash
 pip install .
 ```
 
-4. Edit config file, or use the command-line to pass arguments to BacGWASim.
+4. Copy the default config and edit it, or pass arguments on the command line (`BacGWASim --help`).
 
 ```
-vim src/bacgwasim/configfile.yaml
+cp src/bacgwasim/configfile.yaml my_config.yaml
 ```
 
 5. Execute workflow, determine number of available cpu cores for parallelization
 
 ```
-BacGWASim --cores=5
+BacGWASim --config my_config.yaml --cores 5
 ```
 
 In case the filesystem suffer from latency, consider increasing the `--latency-wait` accordingly.
 
 ## Simulation parameters
 
-All the simulation parameters are included in `configfile.yaml` file and can be adjusted:
+All the simulation parameters are included in `configfile.yaml` (defaults shown) and can be adjusted:
 
 ```
 # Output directory name
@@ -111,8 +121,8 @@ control: 50                           # Use when phen_type='cc', case + control 
 simvis_dpi: 100                       # Set the DPI for the simVis plot
 
 # Linkage Disequilibrium plotting
-plot_ld: False   # Generate the LD plot
-snp_limit: 3000  # Number of SNPs randomly selected for plotting linkage map (Increasing this number will significatnly increase computation time)
+plot_ld: True    # Generate the LD plot
+snp_limit: 1000  # Number of SNPs randomly selected for plotting linkage map (Increasing this number will significatnly increase computation time)
 ld_maf: 0.1      # Minimum MinorAlleleFrequency of markers for LD plotting (Lower this value, it is more difficult to estimate accurate r2 values between pairs of markers leading to more noisy plot)
 
 # Runtime parameters
@@ -122,7 +132,7 @@ latency_wait: 3  # Time to wait (in sec) after a job to ensure all files are pre
 
 ## Outputs
 
-BacGWASim produces the following outputs:
+BacGWASim produces the following outputs in `<output_dir>/simulations/`:
 
 ```
 genSim/
@@ -132,12 +142,12 @@ genSim/
   genSim.fasta           # Multiple-sequence alignment of simulated genomes in fasta format
   phylogeny.nwk          # phylogenetic tree of the simulated population in newick format
 
-phenSim/
+phenSim/<i>/               # one folder per phenotype replicate
   phenSim.log            # GCTA log file
   phenSim.par            # ID, MAF and effect size of causal variants
   phenSim.phen           # Simulated phenotypes
-  phenSim.pickle         # Simulated phenotpes in pandas pickle format
-  simVis.png             # Distribution of phenotypes and casual variants in the population
+  phenSim.pickle         # Simulated phenotypes in pandas pickle format
+  sim<i>.png             # Distribution of phenotypes and causal variants in the population
   sims.vcf               # Causal variants inclusion across samples
 
 ld/
@@ -153,14 +163,23 @@ BacGWASim outputs the simulated genotype matrix and phenotypes in pickle format 
 
 ```
 import pandas as pd
-X=pd.read_pickle(sims.pickle)
-Y=pd.read_pickle(phenSim.pickle)
-
+X = pd.read_pickle("genSim/sims.pickle")
+Y = pd.read_pickle("phenSim/0/phenSim.pickle")
 ```
 
 ## Usage for GWAS tools
 
 BacGWASim also outputs the simulated genotype in vcf format and phenotypes in gcta-compliant format that could be used by various GWAS tools.
+
+## Testing
+
+Run a quick end-to-end check (about 15 s; needs the tools above on `PATH`):
+
+```bash
+tests/smoke/run.sh /tmp/bacgwasim_smoke
+```
+
+Contributors: run `pre-commit install` once to get the style checks on every commit.
 
 ## Examples
 
