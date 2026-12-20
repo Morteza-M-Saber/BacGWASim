@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "BacGWASim"
+dynamic = ["version"]
+description = "A simulator for bacterial machine learning and genome-wide association studies."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Masih M. Saber", email = "morteza.mahmoudisaber@gmail.com" }]
+requires-python = ">=3.8"
+# Python deps are listed for reference; the external tools (SimBac, snp-sites,
+# bcftools, plink, GCTA) come from conda, see requirements.yaml.
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "matplotlib>=3.4",
+    "dendropy",
+    "pyvcf",
+    "pyyaml",
+    "snakemake<8",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Homepage = "https://github.com/Morteza-M-Saber/BacGWASim"
+Paper = "https://doi.org/10.1099/mgen.0.000337"
+
+[project.scripts]
+BacGWASim = "BacGWASim.main:main"
+
+[tool.setuptools]
+packages = ["BacGWASim"]
+
+[tool.setuptools.dynamic]
+version = { attr = "BacGWASim.__version__" }
+
+[tool.setuptools.package-data]
+BacGWASim = ["Snakefile", "*.yaml", "modules/**/*.smk", "modules/**/*.py"]
