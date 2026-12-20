@@ -169,7 +169,8 @@ def main(sysargs=sys.argv[1:]):
     phen_group.add_argument(
         "--case",
         default=None,
-        type=float,
+        metavar="INT",
+        type=int,
         help=(
             "In case of case-control binary phenotype simulation, number of case and control "
             "samples must be defined by 'case' and 'control' parameters"
@@ -178,7 +179,8 @@ def main(sysargs=sys.argv[1:]):
     phen_group.add_argument(
         "--control",
         default=None,
-        type=float,
+        metavar="INT",
+        type=int,
         help=(
             "In case of case-control binary phenotype simulation, number of case and control "
             "samples must be defined by 'case' and 'control' parameters"
