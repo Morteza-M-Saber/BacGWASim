@@ -24,6 +24,8 @@ rule phenSim:
           simu = "--simu-cc {config[case]} {config[control]}"
         elif config["phen_type"] == "quant":
           simu = "--simu-qt"
+        # GCTA seed per (random_seed, replicate), kept within int32
+        seed = (int(config["random_seed"]) * 100003 + int(wildcards.replication_index)) % 2147483647
 
         shell(
           "gcta64 "
@@ -31,6 +33,7 @@ rule phenSim:
           "--simu-causal-loci {input.causal} "
           "--simu-hsq {config[heritability]} "
           "--simu-k {config[disease_prevalence]} "
+          "--simu-seed {seed} "
           "--out {params.gcta_output} "
           + simu
           + " &> {log}"

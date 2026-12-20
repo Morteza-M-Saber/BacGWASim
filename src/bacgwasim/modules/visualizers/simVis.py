@@ -196,7 +196,10 @@ elif phen_type == "quant":
 # 2) Getting the list of all samples
 samples = list(PhenoDict.keys())
 if len(samples) > max_genomes:
-    samples = np.random.choice(samples, max_genomes, replace=False)
+    rng = np.random.default_rng(
+        [snakemake.config["random_seed"], int(snakemake.wildcards.replication_index)]
+    )
+    samples = rng.choice(samples, max_genomes, replace=False)
 
 # 3) Getting the list of causal variants
 CausalList = pd.read_csv(input_par, sep="\t")["QTL"].to_list()

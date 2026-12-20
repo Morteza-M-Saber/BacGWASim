@@ -24,7 +24,8 @@ if varNumber != -1:
             "Consider increasing mutation rate!"
         )
     else:
-        rand_lines = np.random.choice(range(len(var_lines)), varNumber, replace=False)
+        rng = np.random.default_rng(snakemake.config["random_seed"])
+        rand_lines = rng.choice(len(var_lines), varNumber, replace=False)
         rand_indx = np.sort(rand_lines)
         with open(vcf_output, "w") as txt:
             for info_ in info_lines:

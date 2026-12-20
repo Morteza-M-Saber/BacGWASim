@@ -9,7 +9,7 @@ from operator import itemgetter
 import numpy as np
 
 
-def vcf2haploview(vcf, snplimit, out):
+def vcf2haploview(vcf, snplimit, out, rng):
     txt = open(out, "w")
     with open(vcf) as file:
         line = file.readline()
@@ -25,7 +25,7 @@ def vcf2haploview(vcf, snplimit, out):
             line[0] = "25"
             txt.write("\t".join(line))
     else:
-        subset_vcf = np.random.choice(all_vcf, int(snplimit), replace=False)
+        subset_vcf = rng.choice(all_vcf, int(snplimit), replace=False)
         subset_vcf = [item.split("\t") for item in subset_vcf]
         subset = []
         for snp in subset_vcf:
@@ -43,4 +43,4 @@ def vcf2haploview(vcf, snplimit, out):
 vcf = snakemake.input.vcfmaf
 out = snakemake.output.subset
 snplimit = snakemake.config["snp_limit"]
-vcf2haploview(vcf, snplimit, out)
+vcf2haploview(vcf, snplimit, out, np.random.default_rng(snakemake.config["random_seed"]))

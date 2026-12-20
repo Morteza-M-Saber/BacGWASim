@@ -26,6 +26,10 @@ def parsing_config(config):
     if config["num_causal_var"] % len(config["effect_size_odr"].split(",")):
         raise ValueError("--effect-size-odr list length must be a multiple of --num-causal-var")
 
+    # random_seed must be a non-negative int (numpy seeding)
+    if not isinstance(config["random_seed"], int) or config["random_seed"] < 0:
+        raise ValueError("--random-seed must be a non-negative integer")
+
     # num_var must be non-null int or -1
     if (config["num_var"] == 0) or (config["num_var"] < -1):
         raise ValueError("--number-var must be a non-null int, or -1")
