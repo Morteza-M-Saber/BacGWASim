@@ -1,0 +1,14 @@
+#!/bin/bash
+# Smoke test: run BacGWASim from this source tree on a tiny config, then check outputs.
+# Usage: tests/smoke/run.sh <work_dir> [cores]
+# Needs the BacGWASim tools (SimBac, snp-sites, bcftools, plink, gcta64) on PATH.
+set -euo pipefail
+SRC=$(cd "$(dirname "$0")/../.." && pwd)
+WORK=${1:?usage: run.sh <work_dir> [cores]}
+CORES=${2:-2}
+mkdir -p "$WORK"
+cd "$WORK"
+export PYTHONPATH="$SRC${PYTHONPATH:+:$PYTHONPATH}"
+python -m BacGWASim.main --config "$SRC/tests/smoke/config.yaml" \
+    --output-dir smoke_results --cores "$CORES" --latency-wait 30
+python "$SRC/tests/smoke/check.py" smoke_results
