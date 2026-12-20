@@ -69,7 +69,7 @@ rule vcfRefiner_purifying:
     shell:
         "bcftools view {input.vcf_no_selec} "
         "-q {config[maf]} "
-        "-oV -o {output.vcf}"
+        "-Ov -o {output.vcf}"
 
 
 rule vcfRefiner_markers:
@@ -132,7 +132,7 @@ rule vcfRefiner_pruning:
         vcf_pruned = temp("{output_dir}/simulations/genSim/sims_LDpruned.vcf"),
     shell:
         "bcftools +prune "
-        "-l {config[causal_ld_max]} "
+        "-m r2={config[causal_ld_max]} "
         "-w 1000 {input.vcf_causal} "
         "-Ov -o {output.vcf_pruned} "
 

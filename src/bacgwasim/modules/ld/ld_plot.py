@@ -9,12 +9,20 @@ plot = snakemake.output.plot
 genome_length = snakemake.config["genome_length"]
 ld_maf = snakemake.config["ld_maf"]
 
+
+def read_vcf_table(path, **kwargs):
+    """Read the VCF body as a table, skipping however many '##' header lines there are."""
+    with open(path) as fh:
+        n_meta = sum(1 for line in fh if line.startswith("##"))
+    return pd.read_csv(path, sep="\t", skiprows=n_meta, **kwargs)
+
+
 # Loading LD data
 data = np.genfromtxt(ld)
 N = data.shape[0]
 
 # Loading VCF data
-vcf = pd.read_csv(vcf, sep="\t", skiprows=13)
+vcf = read_vcf_table(vcf)
 snps = vcf["POS"].values.tolist()
 
 # Masking the upper triangle
@@ -67,7 +75,7 @@ collection = mpl.collections.RegularPolyCollection(
     facecolors=colors,
     linewidths=(1,),
     offsets=r2_pos,
-    transOffset=ax.transData,
+    offset_transform=ax.transData,
 )
 
 ax.add_collection(collection)

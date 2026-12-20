@@ -91,12 +91,19 @@ def LDstackplot(dist, r2, out, figsize, colors):
     plt.ylabel("$R^2$ score")
 
     # Add a legend
-    plt.legend(reversed(plt.legend().legendHandles), reversed(labels))
+    plt.legend(reversed(plt.legend().legend_handles), reversed(labels))
 
     # Show graphic
     plt.grid(True)
     plt.tight_layout()
     plt.savefig(out, dpi=300)
+
+
+def read_vcf_table(path, **kwargs):
+    """Read the VCF body as a table, skipping however many '##' header lines there are."""
+    with open(path) as fh:
+        n_meta = sum(1 for line in fh if line.startswith("##"))
+    return pd.read_csv(path, sep="\t", skiprows=n_meta, **kwargs)
 
 
 # Running LDstackplot
@@ -110,7 +117,7 @@ data = np.genfromtxt(ld)
 N = data.shape[0]
 
 # Loading VCF data
-vcf = pd.read_csv(vcf, sep="\t", skiprows=13, usecols=["POS"]).to_dict()["POS"]
+vcf = read_vcf_table(vcf, usecols=["POS"]).to_dict()["POS"]
 
 # Parsing data to get [(DIST, R2), ...]
 dist = [

@@ -12,6 +12,6 @@ with open(input_vcf, "r") as file:
 
 df = pd.read_csv(input_vcf, sep="\t", skiprows=info_line_c)
 df = df.drop(["#CHROM", "POS", "REF", "ALT", "QUAL", "FILTER", "INFO", "FORMAT"], axis=1)
-df.set_index("ID", inplace=True)
+df = df.set_index("ID")
 df = df.transpose()
 df.to_pickle(output_pickle)

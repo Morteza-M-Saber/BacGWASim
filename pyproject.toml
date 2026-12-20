@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,23 +7,23 @@ name = "BacGWASim"
 dynamic = ["version"]
 description = "A simulator for bacterial machine learning and genome-wide association studies."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Masih M. Saber", email = "morteza.mahmoudisaber@gmail.com" }]
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 # Python deps are listed for reference; the external tools (SimBac, snp-sites,
-# bcftools, plink, GCTA) come from conda, see requirements.yaml.
+# bcftools>=1.11, plink 1.9, GCTA) come from conda, see requirements.yaml.
 dependencies = [
     "numpy",
     "scipy",
     "pandas",
-    "matplotlib>=3.4",
+    "matplotlib>=3.7",
     "dendropy",
     "pyyaml",
-    "snakemake",
+    "snakemake>=8",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 
@@ -35,23 +35,23 @@ Paper = "https://doi.org/10.1099/mgen.0.000337"
 BacGWASim = "bacgwasim.main:main"
 bacgwasim = "bacgwasim.main:main"
 
-[tool.setuptools]
-package-dir = { "" = "src" }
-packages = ["bacgwasim"]
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.setuptools.dynamic]
 version = { attr = "bacgwasim.__version__" }
 
 [tool.setuptools.package-data]
-bacgwasim = ["Snakefile", "*.yaml", "modules/**/*.smk", "modules/**/*.py"]
+"*" = ["Snakefile", "*.yaml", "*.smk"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py38"
+target-version = "py311"
 src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]
+ignore = ["B905"]  # zip(strict=) would change behaviour
 
 [tool.ruff.lint.per-file-ignores]
 # Snakemake script: files get the `snakemake` object injected at run time.
