@@ -4,7 +4,6 @@ import matplotlib.patches as patches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import scipy
 import scipy.cluster.hierarchy as sch
 import vcf
 
@@ -27,7 +26,7 @@ else:
     linewidth = 1
 
 """
-    Functions fix_verts, smoothsegment and part of the polar dendrogram plotting
+    Function smoothsegment and part of the polar dendrogram plotting
     logic is from: chthonicdaemon
     https://stackoverflow.com/questions/51936574/how-to-plot-scipy-hierarchy-dendrogram-using-polar-coordinates
 """
@@ -45,13 +44,6 @@ def font_size(num):
         return 8
     else:
         return 5
-
-
-def fix_verts(ax, orient=1):
-    for coll in ax.collections:
-        for pth in coll.get_paths():
-            vert = pth.vertices
-            vert[1:3, orient] = scipy.average(vert[1:3, orient])
 
 
 def smoothsegment(seg, Nsmooth=100):
