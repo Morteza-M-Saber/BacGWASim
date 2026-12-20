@@ -4,6 +4,7 @@ Usage: python tests/smoke/check.py <output_dir>
 <output_dir> is the run's output directory (it holds configfile.yaml).
 Exits 0 if every check passes, 1 otherwise.
 """
+
 import os
 import sys
 
@@ -38,7 +39,13 @@ def main(out_dir):
         "genSim/sims.pickle",
     ]
     for rep in range(n_reps):
-        for name in ["phenSim.par", "phenSim.phen", "phenSim.pickle", "sims.vcf", "sim%d.png" % rep]:
+        for name in [
+            "phenSim.par",
+            "phenSim.phen",
+            "phenSim.pickle",
+            "sims.vcf",
+            "sim%d.png" % rep,
+        ]:
             expected.append("phenSim/%d/%s" % (rep, name))
     if config["plot_ld"]:
         expected += ["ld/ld_plot.png", "ld/ld_stackplot.png", "ld/sims_subset.vcf"]
@@ -55,7 +62,10 @@ def main(out_dir):
         check(n_var == config["num_var"], "sims.vcf has num_var=%d variants" % config["num_var"])
 
     X = pd.read_pickle(os.path.join(sim, "genSim/sims.pickle"))
-    check(X.shape == (n_samples, n_var), "sims.pickle shape %s == (%d, %d)" % (X.shape, n_samples, n_var))
+    check(
+        X.shape == (n_samples, n_var),
+        "sims.pickle shape %s == (%d, %d)" % (X.shape, n_samples, n_var),
+    )
 
     for rep in range(n_reps):
         d = os.path.join(sim, "phenSim", str(rep))
@@ -63,10 +73,14 @@ def main(out_dir):
         check(len(par) == n_causal, "rep %d: %d causal variants in .par" % (rep, len(par)))
         check(par["QTL"].isin(X.columns).all(), "rep %d: causal IDs are in sims.pickle" % rep)
         n_causal_vcf = count_vcf_records(os.path.join(d, "sims.vcf"))
-        check(n_causal_vcf == n_causal, "rep %d: %d causal records in sims.vcf" % (rep, n_causal_vcf))
+        check(
+            n_causal_vcf == n_causal, "rep %d: %d causal records in sims.vcf" % (rep, n_causal_vcf)
+        )
         Y = pd.read_pickle(os.path.join(d, "phenSim.pickle"))
         check(len(Y) == n_samples, "rep %d: phenSim.pickle has %d samples" % (rep, len(Y)))
-        check(list(Y.index) == list(X.index), "rep %d: phenotype samples match genotype samples" % rep)
+        check(
+            list(Y.index) == list(X.index), "rep %d: phenotype samples match genotype samples" % rep
+        )
 
     print("\n%d check(s) failed" % len(failures) if failures else "\nAll checks passed")
     return 1 if failures else 0

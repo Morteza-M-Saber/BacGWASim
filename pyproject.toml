@@ -45,3 +45,15 @@ version = { attr = "bacgwasim.__version__" }
 
 [tool.setuptools.package-data]
 bacgwasim = ["Snakefile", "*.yaml", "modules/**/*.smk", "modules/**/*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py38"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Snakemake script: files get the `snakemake` object injected at run time.
+"src/bacgwasim/modules/**/*.py" = ["F821"]

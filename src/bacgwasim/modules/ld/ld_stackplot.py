@@ -11,15 +11,16 @@ plt.clf()
 plt.rc("font", family="serif")
 matplotlib.use("Agg")
 
+
 def format_kb(num):
     if num >= 1000 or num == 0:
-        return str(int(num/1000))
+        return str(int(num / 1000))
     else:
-        return str(num/1000)
+        return str(num / 1000)
 
 
 def in_between(a, b, c):
-    """ Returns True if b is a < b <= c """
+    """Returns True if b is a < b <= c"""
     return a < b and b <= c
 
 
@@ -42,8 +43,7 @@ def LDstackplot(dist, r2, out, figsize, colors):
     # summarizing the r2 linkage score for 1000bp window across the 500kb
     keylist = sorted(dist_dict.keys())
 
-    bins = [50, 200, 500, 1000, 2000, 5000, 10000,
-            20000, 50000, 100000, 200000, 500000, 1000000]
+    bins = [50, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000]
     inds = np.digitize(keylist, bins)
     max_bin = np.max(inds)
 
@@ -59,24 +59,23 @@ def LDstackplot(dist, r2, out, figsize, colors):
         size_bin = len(dist_dict_sum[item])
         for i in range(len(boundaries) - 1):
             filt = filter(
-                lambda x: in_between(boundaries[i], x, boundaries[i+1]), 
-                dist_dict_sum[item]
+                lambda x: in_between(boundaries[i], x, boundaries[i + 1]), dist_dict_sum[item]
             )
             data[i].append(len(list(filt)) / size_bin)
-            
+
     # Data
     r = [item for item in range(max_bin + 1)]  # number of bins
 
     # plot
-    plt.figure(figsize=(float(figsize.split(",")[0])/2.54, float(figsize.split(",")[1])/2.54))
+    plt.figure(figsize=(float(figsize.split(",")[0]) / 2.54, float(figsize.split(",")[1]) / 2.54))
 
     # Flipping some data to reorder the bars
     data = data[::-1]
     boundaries = boundaries[::-1]
     labels = list()
     for i in range(len(boundaries) - 1):
-        bottom = [sum(x) for x in zip(*data[:i], [0]*len(data[0]))]
-        label = str(boundaries[i+1]) + " < $R^2$ < " + str(boundaries[i])
+        bottom = [sum(x) for x in zip(*data[:i], [0] * len(data[0]))]
+        label = str(boundaries[i + 1]) + " < $R^2$ < " + str(boundaries[i])
         plt.bar(r, data[i], bottom=bottom, color=colors[i], label=label, edgecolor="white", width=1)
         labels.append(label)
 
@@ -84,7 +83,7 @@ def LDstackplot(dist, r2, out, figsize, colors):
     names = list()
     named_bins = [0] + bins
     for i in range(max_bin):
-        name = "[" + format_kb(named_bins[i]) + ", " + format_kb(named_bins[i+1]) + "["
+        name = "[" + format_kb(named_bins[i]) + ", " + format_kb(named_bins[i + 1]) + "["
         names.append(name)
     names.append("[" + format_kb(named_bins[max_bin]) + ", ")
     plt.xticks(r, names, rotation="vertical")
@@ -116,14 +115,10 @@ vcf = pd.read_csv(vcf, sep="\t", skiprows=13, usecols=["POS"]).to_dict()["POS"]
 # Parsing data to get [(DIST, R2), ...]
 dist = [
     np.abs(vcf[li] - vcf[col])
-    for line in range(N) 
-    for li, col in zip(range(line, N), range(0, N-line))
+    for line in range(N)
+    for li, col in zip(range(line, N), range(0, N - line))
 ]
 
-r2 = [
-    data[li, col]
-    for line in range(N) 
-    for li, col in zip(range(line, N), range(0, N-line))
-]
+r2 = [data[li, col] for line in range(N) for li, col in zip(range(line, N), range(0, N - line))]
 
 LDstackplot(dist, r2, out, "16,16", colors)
