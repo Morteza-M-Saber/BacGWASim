@@ -27,13 +27,15 @@ def parsing_config(config):
     try:
         odds_ratios = [float(x) for x in str(config["effect_size_odr"]).split(",")]
     except ValueError:
-        raise ValueError("--effect-size-odr must be comma-separated numbers, e.g. 2,3,1.5") from None
+        raise ValueError(
+            "--effect-size-odr must be comma-separated numbers, e.g. 2,3,1.5"
+        ) from None
     if any(odr <= 0 for odr in odds_ratios):
         raise ValueError("--effect-size-odr values (odds ratios) must be > 0")
     if config["num_causal_var"] % len(odds_ratios):
         raise ValueError(
-            "--num-causal-var (%d) must be a multiple of the number of --effect-size-odr values (%d)"
-            % (config["num_causal_var"], len(odds_ratios))
+            "--num-causal-var (%d) must be a multiple of the number of "
+            "--effect-size-odr values (%d)" % (config["num_causal_var"], len(odds_ratios))
         )
 
     # random_seed must be a non-negative int (numpy seeding)

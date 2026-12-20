@@ -254,7 +254,10 @@ def main(sysargs=sys.argv[1:]):
             config[arg] = args[arg]
 
     # Parsing the configuration
-    parsing_config(config)
+    try:
+        parsing_config(config)
+    except ValueError as err:
+        parser.error(str(err))
 
     # Saving the modified config file in the results
     config2file(config)
