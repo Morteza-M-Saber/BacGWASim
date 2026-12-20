@@ -8,11 +8,11 @@
 Call variants from genome simulations
 
 """
-   
+
 rule snpsites:
-    input: 
+    input:
         fasta = rules.genSim.output.fasta
-    output: 
+    output:
         phylip = temp("{output_dir}/simulations/genSim/core.phylip"),
         vcf = temp("{output_dir}/simulations/genSim/core.vcf"),
         aln = temp("{output_dir}/simulations/genSim/core.snp_sites.aln"),
@@ -22,5 +22,4 @@ rule snpsites:
         "snp-sites "
         "-mvpr "
         "-o {params.output} "
-        "{input.fasta}" 
-
+        "{input.fasta}"

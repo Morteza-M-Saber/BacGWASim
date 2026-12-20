@@ -1,11 +1,11 @@
 """
-Haploview does not scale to lots of SNPs, to get it work you need to downsample snps (3000 is a reasonable choice),
-you also need to input the data as male x chromosome where haploidy is accepted
+Haploview does not scale to lots of SNPs, to get it work you need to downsample
+snps (3000 is a reasonable choice), you also need to input the data as male x
+chromosome where haploidy is accepted
 """
 
-import os
-import random
 from operator import itemgetter
+
 import numpy as np
 
 

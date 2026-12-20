@@ -1,6 +1,5 @@
-from math import log
 import random
-import os
+from math import log
 
 # Snakemake variables
 input_file = snakemake.input.causalPool_bim

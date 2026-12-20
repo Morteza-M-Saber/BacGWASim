@@ -2,10 +2,10 @@
 ای که خواهان تولدی دیگری, نخست مرگ را پذیرا باش
 """
 
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
 import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
 plt.clf()
 plt.rc("font", family="serif")

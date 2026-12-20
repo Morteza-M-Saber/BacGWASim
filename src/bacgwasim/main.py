@@ -1,21 +1,20 @@
 import argparse
 import os
-import snakemake
 import sys
+
+import snakemake
 import yaml
 
-from . import _program, __version__
-from .arg_parsing import parsing_config, config2file
+from . import __version__
+from .arg_parsing import config2file, parsing_config
 
 
 def is_valid_config_file(parser, arg):
     try:
-        handle = open(arg, "r")
+        with open(arg) as file:
+            return yaml.load(file, Loader=yaml.FullLoader)
     except IOError:
         parser.error("File %s not found." % arg)
-
-    file = open(arg)
-    return yaml.load(file, Loader=yaml.FullLoader)
 
 
 def str2bool(arg):
@@ -34,7 +33,9 @@ def main(sysargs=sys.argv[1:]):
     config_path = os.path.join(bac_path, "configfile.yaml")
 
     # Argparse parser
-    formatter = lambda prog: argparse.HelpFormatter(prog, max_help_position=52)
+    def formatter(prog):
+        return argparse.HelpFormatter(prog, max_help_position=52)
+
     parser = argparse.ArgumentParser(
         prog="BacGWASim", description="Description", formatter_class=formatter
     )
@@ -86,7 +87,10 @@ def main(sysargs=sys.argv[1:]):
         default=None,
         metavar="INT",
         type=int,
-        help="Number of simulated variants. If '-1', variant number will be solely a function of mutation rate",
+        help=(
+            "Number of simulated variants. If '-1', variant number will be solely a function of "
+            "mutation rate"
+        ),
     )
     gen_group.add_argument(
         "--random-seed",
@@ -126,13 +130,19 @@ def main(sysargs=sys.argv[1:]):
         default=None,
         metavar="[0-1]",
         type=float,
-        help="Maximum permitted R2 score between pairs of causal markers in window size of 1000 candidate causal markers meeting --causal-maf-min and --causal-maf-max thresholds",
+        help=(
+            "Maximum permitted R2 score between pairs of causal markers in window size of 1000 "
+            "candidate causal markers meeting --causal-maf-min and --causal-maf-max thresholds"
+        ),
     )
     phen_group.add_argument(
         "--effect-size-odr",
         default=None,
         metavar="LIST",
-        help="Effect sizes of causal markers (.odds ratios) (comma separated, must be a multiple of --num-causal-var)",
+        help=(
+            "Effect sizes of causal markers (.odds ratios) (comma separated, must be a multiple of "
+            "--num-causal-var)"
+        ),
     )
     phen_group.add_argument(
         "--phen-replication",
@@ -159,13 +169,19 @@ def main(sysargs=sys.argv[1:]):
         "--case",
         default=None,
         type=float,
-        help="In case of case-control binary phenotype simulation, number of case and control samples must be defined by 'case' and 'control' parameters",
+        help=(
+            "In case of case-control binary phenotype simulation, number of case and control "
+            "samples must be defined by 'case' and 'control' parameters"
+        ),
     )
     phen_group.add_argument(
         "--control",
         default=None,
         type=float,
-        help="In case of case-control binary phenotype simulation, number of case and control samples must be defined by 'case' and 'control' parameters",
+        help=(
+            "In case of case-control binary phenotype simulation, number of case and control "
+            "samples must be defined by 'case' and 'control' parameters"
+        ),
     )
     phen_group.add_argument(
         "--simvis-dpi", default=None, type=int, help="Set the DPI for the simVis plot"
@@ -181,14 +197,21 @@ def main(sysargs=sys.argv[1:]):
         default=None,
         metavar="INT",
         type=int,
-        help="Number of SNPs randomly selected for plotting linkage map (Increasing this number will significantly increase computation time)",
+        help=(
+            "Number of SNPs randomly selected for plotting linkage map (Increasing this number will"
+            " significantly increase computation time)"
+        ),
     )
     plot_group.add_argument(
         "--ld-maf",
         default=None,
         metavar="]0-1[",
         type=float,
-        help="Minimum Minor Allele Frequency of markers for LD plotting (Lower this values, it is more difficult to estimate accurate r2 values between pairs of markers leading to more noisy plot)",
+        help=(
+            "Minimum Minor Allele Frequency of markers for LD plotting (Lower this values, it is "
+            "more difficult to estimate accurate r2 values between pairs of markers leading to more"
+            " noisy plot)"
+        ),
     )
 
     # Arg group - Runetime parameters
@@ -224,7 +247,7 @@ def main(sysargs=sys.argv[1:]):
     # Using cli args (priority)
     args = vars(args)
     for arg in [arg for arg in args if arg != "config"]:
-        if args[arg] != None:
+        if args[arg] is not None:
             config[arg] = args[arg]
 
     # Parsing the configuration

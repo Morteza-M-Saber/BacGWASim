@@ -87,7 +87,7 @@ rule vcfRefiner_sim2plink:
         plink is the GCTA accepted format.
         In Plink1.x if keep_allel_order is not used, plink discards
         vcf's ref/alt allele order and redefine it based of MAF
-        which wreaks havoc in phenotype simulations. 
+        which wreaks havoc in phenotype simulations.
     """
     input:
         vcf = rules.vcfRefiner_markers.output.vcf

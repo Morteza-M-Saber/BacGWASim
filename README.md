@@ -35,7 +35,7 @@ Between parenthesis the versions the script was tested against:
 - `simbac` (commit `5015897`)
 
 ## Installation - Using conda
-BacGWASim is currently available on Bioconda. To install, run the following command. It is recommended to use `mamba` instead of `conda` for a quicker installation. 
+BacGWASim is currently available on Bioconda. To install, run the following command. It is recommended to use `mamba` instead of `conda` for a quicker installation.
 ```bash
 conda create -n BacGWASim bacgwasim -c conda-forge -c bioconda
 conda activate BacGWASim

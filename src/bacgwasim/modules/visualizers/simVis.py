@@ -1,4 +1,3 @@
-from numpy.lib.function_base import select
 import dendropy
 import matplotlib as mpl
 import matplotlib.patches as patches
@@ -27,8 +26,8 @@ if max_genomes <= 200:
 else:
     linewidth = 1
 
-""" 
-    Functions fix_verts, smoothsegment and part of the polar dendrogram plotting 
+"""
+    Functions fix_verts, smoothsegment and part of the polar dendrogram plotting
     logic is from: chthonicdaemon
     https://stackoverflow.com/questions/51936574/how-to-plot-scipy-hierarchy-dendrogram-using-polar-coordinates
 """
@@ -223,8 +222,8 @@ for records in vcf_reader:
             GTUpdate = 1
         else:
             raise Exception(
-                "The identified status of the marker %s is not appropriate for bacterial polymorphism"
-                % GT
+                "The identified status of the marker %s is not appropriate "
+                "for bacterial polymorphism" % GT
             )
         pheno_dict[SamplesNow][CausalList.index(records.ID)] = GTUpdate
 

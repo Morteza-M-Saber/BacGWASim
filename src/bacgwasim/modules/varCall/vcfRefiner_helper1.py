@@ -1,5 +1,6 @@
-import numpy as np
 from shutil import copyfile
+
+import numpy as np
 
 vcf_input = snakemake.input.vcf
 vcf_output = snakemake.output.vcf
@@ -19,7 +20,8 @@ if varNumber != -1:
 
     if (len(var_lines) - info_line_count) <= varNumber:
         print(
-            "Number of simulated markers is less than requested!\nConsider increasing mutation rate!"
+            "Number of simulated markers is less than requested!\n"
+            "Consider increasing mutation rate!"
         )
     else:
         rand_lines = np.random.choice(range(len(var_lines)), varNumber, replace=False)

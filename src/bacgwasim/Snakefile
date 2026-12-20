@@ -5,7 +5,7 @@ def plot_ld(wildcards):
         "{outputDIR}/simulations/ld/ld_plot.png".format(outputDIR=config["output_dir"]),
         "{outputDIR}/simulations/ld/ld_stackplot.png".format(outputDIR=config["output_dir"]),
     ]
-    
+
     if config["plot_ld"]:
         return plot
     else:

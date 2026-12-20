@@ -11,7 +11,7 @@ Simulate phylogentic tree
 """
 
 rule genSim:
-    output: 
+    output:
         fasta = "{output_dir}/simulations/genSim/genSim.fasta",
         phylogeny = temp("{output_dir}/simulations/genSim/genSim.nwk"),
     shell:

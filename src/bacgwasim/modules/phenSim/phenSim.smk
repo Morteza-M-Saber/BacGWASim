@@ -33,7 +33,7 @@ rule phenSim:
           "--simu-causal-loci {input.causal} "
           "--simu-hsq {config[heritability]} "
           "--simu-k {config[disease_prevalence]} "
-          "--out {params.gcta_output} " 
+          "--out {params.gcta_output} "
           + simu
           + " &> {log}"
         )
