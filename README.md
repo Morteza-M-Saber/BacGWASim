@@ -178,6 +178,12 @@ BacGWASim graphs the simulated genotype-phenotypes as color-coded phylogenetic t
 3. Simulation of a population of size 500 with 10 segregating sites as causal variants.
    ![alt text](docs/images/mytree500_10.png)
 
+4. Simulation on a user-provided tree of 10 samples with 4 causal variants (`--user-tree tree.nwk --num-causal-var 4 --effect-size-odr 2,4`), where `tree.nwk` is:
+   ```
+   (((0:0.2,1:0.2):0.3,(2:0.1,3:0.1):0.4):1.0,((4:0.3,5:0.3):0.6,((6:0.3,9:0.3):0.1,(7:0.2,8:0.2):0.2):0.5):0.6);
+   ```
+   ![alt text](docs/images/usertree10_4.png)
+
 # Verification
 
 With implemented evolutionary models and parameters for simulation of phylogenetic tree, genome content and phenotype, BacGWASim seeks to accurately simulate the important characteristics of bacterial genomes and populations. The main feature that distinguishes bacterial populations from eukaryotes is genome-wide linkage disequilibrium (LD).
