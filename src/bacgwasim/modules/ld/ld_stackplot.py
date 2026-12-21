@@ -25,14 +25,14 @@ DIST_EDGES += [10**6 * k for k in (1, 2, 5, 10, 20)]
 
 
 def distance_edges(max_dist):
-    """Bin edges up to max_dist (inclusive last bin)."""
+    """Bin edges up to max_dist; the last bin is open-ended (>= its lower edge)."""
     edges = [e for e in DIST_EDGES if e < max_dist]
     return edges + [max_dist]
 
 
 def LDstackplot(dist, r2, max_dist, out, figsize, colors):
     """Stacked bars: for each distance bin, the share of SNP distances whose mean r2
-    falls in each r2 class. dist is circular (shorter way around the genome)."""
+    falls in each r2 class (as in the BacGWASim paper)."""
     dist = np.asarray(dist)
     r2 = np.asarray(r2, dtype=float)
     ok = ~np.isnan(r2)
@@ -70,10 +70,11 @@ def LDstackplot(dist, r2, max_dist, out, figsize, colors):
         bottom += data[c]
 
     names = ["[%s, %s[" % (format_kb(a), format_kb(b)) for a, b in zip(edges[:-2], edges[1:-1])]
-    names.append("[%s, %s]" % (format_kb(edges[-2]), format_kb(edges[-1])))
-    plt.xticks(x, names, rotation="vertical")
-    plt.xlabel("Distance around the circular genome (kb)")
-    plt.ylabel("Proportion (mean $R^2$ per SNP distance)")
+    names.append("\u2265 %s" % format_kb(edges[-2]))
+    plt.xticks(x, names, rotation=45, ha="right", rotation_mode="anchor", fontsize=14)
+    plt.yticks(fontsize=14)
+    plt.xlabel("Distance (kb)", fontsize=16)
+    plt.ylabel("Proportion (mean $R^2$ per SNP distance)", fontsize=15)
     plt.legend(
         handles[::-1],
         [h.get_label() for h in handles[::-1]],
@@ -81,6 +82,7 @@ def LDstackplot(dist, r2, max_dist, out, figsize, colors):
         bbox_to_anchor=(0.5, 1.0),
         ncol=2,
         frameon=False,
+        fontsize=14,
     )
 
     ax = plt.gca()
@@ -125,10 +127,9 @@ N = data.shape[0]
 pos = read_vcf_table(vcf, usecols=["POS"])["POS"].to_numpy()
 genome_length = genome_length_from_vcf(vcf) or int(pos.max())
 
-# All SNP pairs (no self-pairs); distance is the shorter way around the circular genome
+# All SNP pairs (no self-pairs); straight-line distance along the genome
 i, j = np.tril_indices(N, -1)
-lin = np.abs(pos[i] - pos[j])
-dist = np.minimum(lin, genome_length - lin)
+dist = np.abs(pos[i] - pos[j])
 r2 = data[i, j]
 
-LDstackplot(dist, r2, genome_length // 2, out, "16,16", colors)
+LDstackplot(dist, r2, genome_length, out, "16,16", colors)
