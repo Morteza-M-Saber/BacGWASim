@@ -67,8 +67,10 @@ def parsing_config(config):
     if (config["num_var"] == 0) or (config["num_var"] < -1):
         raise ValueError("--number-var must be a non-null int, or -1")
 
-    # case + control < num_species
+    # case + control < num_species; GCTA needs >= 10 of each
     if config["phen_type"] == "cc":
+        if config["case"] < 10 or config["control"] < 10:
+            raise ValueError("--case and --control must each be at least 10 (GCTA)")
         if config["case"] + config["control"] > config["num_species"]:
             raise ValueError("--num-species must be bigger than the sum of --case and --control")
 

@@ -20,8 +20,8 @@ effect_size_odr: 2,3,4,7,10,11,15,20  # Effect sizes of causal markers (.odds ra
 phen_replication: 2                   # Number of phenotype replication sets
 heritability: 1                       # Heritability of phenotype
 disease_prevalence: 0.5               # Prevalence of phenotype
-case: 50                              # Use when phen_type='cc', case + control must not be bigger than num_species
-control: 50                           # Use when phen_type='cc', case + control must not be bigger than num_species
+case: 50                              # Use when phen_type='cc', case + control must not be bigger than num_species, each at least 10
+control: 50                           # Use when phen_type='cc', case + control must not be bigger than num_species, each at least 10
 simvis_dpi: 100                       # Set the DPI for the simVis plot
 
 # Linkage Disequilibrium plotting

@@ -18,12 +18,6 @@ phen_type = snakemake.config["phen_type"]
 dpi = snakemake.config["simvis_dpi"]
 max_genomes = 500
 
-# Visual parameters
-if max_genomes <= 200:
-    linewidth = 2
-else:
-    linewidth = 1
-
 """
     Function smoothsegment and part of the polar dendrogram plotting
     logic is from: chthonicdaemon
@@ -69,7 +63,7 @@ def plot_mutations(ax, mutations, angle, x_rect, y_rect, height, width):
                 angle=angle,
                 transform=ax.transData._b,
                 facecolor="r",
-                edgecolor="k",
+                edgecolor="none",
             )
             ax.add_artist(rect)
 
@@ -118,7 +112,7 @@ def plot_dendrogram(icoord, dcoord, labels, ax):
             polar2z(tick * np.pi * 2, y_curr),
             radius=radius,
             transform=ax.transData._b,
-            linewidth=2,
+            linewidth=2 if len(labels) <= 100 else 0.5,
             edgecolor="k",
             facecolor=cmap(norm(float(PhenoDict[label]))),
         )
@@ -150,6 +144,7 @@ def plot_dendrogram(icoord, dcoord, labels, ax):
 
     # Drawing genomes
     y_curr += label_len + radius
+    linewidth = 1 if len(labels) <= 100 else 0.3
     for tick, label in zip(xticks, labels):
         angle = tick * 360 - 90
         angle_rad = angle / 180 * np.pi
