@@ -157,7 +157,7 @@ BacGWASim also outputs the simulated genotype in vcf format and phenotypes in gc
 
 ## Examples
 
-BacGWASim graphs the simulated genotype-phenotypes as color-coded phylogenetic tree and causal variants presence-absence as heat-map.
+BacGWASim graphs the simulated genotype-phenotypes as color-coded phylogenetic tree and causal variants presence-absence as heat-map (red: present, blue: absent).
 
 1. Simulation of a population of size 40 with 50 segregating sites as causal variants.
    ![alt text](docs/images/mytree40_50.png)

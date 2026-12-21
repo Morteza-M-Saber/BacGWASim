@@ -141,7 +141,7 @@ def plot_dendrogram(icoord, dcoord, labels, ax):
             height=height,
             angle=angle,
             edgecolor="k",
-            facecolor=cmap(norm(float(PhenoDict[label]))),
+            facecolor="b",  # causal variant absent (present = red, see plot_mutations)
             transform=ax.transData._b,
             linewidth=linewidth,
         )
