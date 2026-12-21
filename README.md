@@ -155,16 +155,6 @@ Y = pd.read_pickle("phenSim/0/phenSim.pickle")
 
 BacGWASim also outputs the simulated genotype in vcf format and phenotypes in gcta-compliant format that could be used by various GWAS tools.
 
-## Testing
-
-Run a quick end-to-end check (about 30 s; needs the environment above):
-
-```bash
-tests/smoke/run.sh /tmp/bacgwasim_smoke
-```
-
-Contributors: run `pre-commit install` once to get the style checks on every commit.
-
 ## Examples
 
 BacGWASim graphs the simulated genotype-phenotypes as color-coded phylogenetic tree and causal variants presence-absence as heat-map.
