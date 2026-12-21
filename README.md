@@ -10,17 +10,10 @@ A simulator for Bacterial Machine learning and Genome-wide Association studies (
 ## What's new in v3.0
 
 - Simulate on your own phylogenetic tree: `user_tree` / `--user-tree` (see [Using your own tree](#using-your-own-tree))
-- SimBac is now bundled ([third_party/simbac](third_party/simbac)) and built with BacGWASim; the separate `simbac` package is no longer needed
-- License changed from MIT to GPL-3.0-or-later (required by bundled SimBac)
-- Results identical to v2.2 for the same config and seed
-
-## What's new in v2.2
-
-- Works with current tools: Python 3.11+, Snakemake 8/9, pandas 3, NumPy 2 (`pyvcf` no longer needed)
-- `random_seed` now makes the whole run reproducible (genomes, causal variants, phenotypes, plots)
-- Fixes: non-integer odds ratios, `num_var` errors, case/control counts, clear config errors, failed runs exit non-zero
-- Modern packaging (`pip install .`), `bacgwasim` command alias, smoke test
-- Genomes identical to v2.1.1 for the same seed; phenotypes differ (v2.1.1 did not seed them)
+- Works with current tools (Python 3.11+, Snakemake 8/9, NumPy 2, pandas 3); SimBac is bundled, no separate `simbac` package
+- `random_seed` makes the whole run reproducible (genomes, causal variants, phenotypes, plots)
+- Bug fixes, clearer config errors, failed runs exit non-zero
+- License: GPL-3.0-or-later (was MIT)
 
 ## Motivation
 
@@ -34,71 +27,37 @@ Original BacGWASim implementation paper: `Saber, Morteza M., Shapiro, B Jesse` [
 
 Genomes are simulated with a bundled, modified copy of SimBac ([third_party/simbac](third_party/simbac)): `Brown T, Didelot X, Wilson DJ, De Maio N` SimBac: simulation of whole bacterial genomes with homologous recombination. `Microbial Genomics https://doi.org/10.1099/mgen.0.000044`
 
-## Requirements
+## Installation
 
-Between parenthesis the versions the script was tested against:
+With conda (recommended; `mamba` is faster):
 
-- `python` 3.11+ (3.15)
-- `numpy` (2.5)
-- `scipy` (1.18)
-- `pandas` (3.1)
-- `matplotlib` 3.7+ (3.11)
-- `DendroPy` (5.1.3)
-- `PyYAML` (6.0)
-- `snakemake` 8+ (9.27)
-- `bcftools` 1.11+ (1.25)
-- `plink` (1.9)
-- `GCTA` (1.94.1)
-- `snp-sites` (2.5.1)
-- C++ compiler, `make` and `GSL` (2.6), to build the bundled [SimBac](third_party/simbac)
-
-## Installation - Using conda
-BacGWASim is currently available on Bioconda. To install, run the following command. It is recommended to use `mamba` instead of `conda` for a quicker installation.
 ```bash
 conda create -n BacGWASim bacgwasim -c conda-forge -c bioconda
 conda activate BacGWASim
 ```
 
-## Installation - Using the repository
+From the repository (dependencies and tested versions are in [environment.yml](environment.yml)):
 
-BacGWASim is build based on Snakemake and can be installed locally as following:
-
-1.  Clone workflow into working directory
-
-```
+```bash
 git clone https://github.com/Morteza-M-Saber/BacGWASim
 cd BacGWASim
-```
-
-2. Install dependencies:
-   The easiest way to install BacGWASim dependencies is through [`mamba`](https://github.com/mamba-org/mamba) (a modern alternative to `conda`). **It is recommended to install dependencies inside an isolated environment to avoid package conflicts**:
-
-```bash
-mamba env create --file requirements.yaml
-```
-
-3. Build the bundled SimBac and install the python package.
-
-```bash
-make -C third_party/simbac install PREFIX=$CONDA_PREFIX
+conda env create -f environment.yml
+conda activate BacGWASim
+make -C third_party/simbac install PREFIX=$CONDA_PREFIX   # builds the bundled SimBac
 pip install .
 ```
 
 On Linux with an older glibc (< 2.34), add `sysroot_linux-64=2.28` to the environment before running `make`.
 
-4. Copy the default config and edit it, or pass arguments on the command line (`BacGWASim --help`).
+## Usage
 
-```
-cp src/bacgwasim/configfile.yaml my_config.yaml
-```
-
-5. Execute workflow, determine number of available cpu cores for parallelization
-
-```
-BacGWASim --config my_config.yaml --cores 5
+```bash
+BacGWASim --cores 4                            # default parameters
+BacGWASim --config my_config.yaml --cores 4    # your parameters
+BacGWASim --help                               # all options
 ```
 
-In case the filesystem suffer from latency, consider increasing the `--latency-wait` accordingly.
+Start `my_config.yaml` from the [default config](src/bacgwasim/configfile.yaml); any option can also be given on the command line (it overrides the config). If the filesystem is slow, increase `--latency-wait`.
 
 ## Simulation parameters
 
@@ -200,7 +159,7 @@ BacGWASim also outputs the simulated genotype in vcf format and phenotypes in gc
 
 ## Testing
 
-Run a quick end-to-end check (about 30 s; needs the tools above on `PATH`):
+Run a quick end-to-end check (about 30 s; needs the environment above):
 
 ```bash
 tests/smoke/run.sh /tmp/bacgwasim_smoke
