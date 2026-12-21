@@ -25,8 +25,6 @@ BacGWASim is designed to simulate whole-genomes and phenotypes of large bacteria
 
 Original BacGWASim implementation paper: `Saber, Morteza M., Shapiro, B Jesse` [Benchmarking bacterial genome-wide association study methods using simulated genomes and phenotypes.](https://www.microbiologyresearch.org/content/journal/mgen/10.1099/mgen.0.000337#tab2) `Microbial Genomics https://doi.org/10.1099/mgen.0.000337`
 
-Genomes are simulated with a bundled, modified copy of SimBac ([third_party/simbac](third_party/simbac)): `Brown T, Didelot X, Wilson DJ, De Maio N` SimBac: simulation of whole bacterial genomes with homologous recombination. `Microbial Genomics https://doi.org/10.1099/mgen.0.000044`
-
 ## Installation
 
 With conda (recommended; `mamba` is faster):
