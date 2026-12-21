@@ -190,7 +190,7 @@ All other parameters are the defaults (see [Simulation parameters](#simulation-p
 In bacteria, linkage disequilibrium (LD) between two SNPs falls with the distance between them, mainly within the length of a recombination import, and then levels off at a baseline set by the clonal population structure. How fast LD decays depends on the recombination rate. BacGWASim shows this in two plots per run (`simulations/ld/`):
 
 - `ld_plot.png`: r² between SNP pairs along the genome (the bar on top marks SNP positions).
-- `ld_stackplot.png`: for each distance bin, the proportion of SNP distances whose mean r² falls in each r² class (0–0.2, 0.2–0.4, 0.4–0.6, 0.6–1), as in the BacGWASim paper.
+- `ld_stackplot.png`: for each distance bin, the proportion of SNP distances whose mean r² falls in each r² class (0–0.2, 0.2–0.4, 0.4–0.6, 0.6–1) (Due to the circular nature of the genome, at distances >10 kb the two SNPs could in fact be closer to each other, leading to a minor increase of LD for a portion of pairs).
 
 The three runs below differ only in the recombination rate (200 samples, all other parameters default):
 
@@ -200,11 +200,25 @@ BacGWASim --num-species 200 --recomb-rate 0.001
 BacGWASim --num-species 200 --recomb-rate 0.01
 ```
 
-![LD decay at three recombination rates](docs/images/ld_decay.jpg)
+**Low recombination (rate 0.0001)**
+
+<img src="docs/images/ld_plot_recomb0.0001.jpg" width="640" alt="LD plot, recombination rate 0.0001">
+
+<img src="docs/images/ld_stackplot_recomb0.0001.png" width="640" alt="LD decay stacked plot, recombination rate 0.0001">
+
+**Moderate recombination (rate 0.001)**
+
+<img src="docs/images/ld_plot_recomb0.001.jpg" width="640" alt="LD plot, recombination rate 0.001">
+
+<img src="docs/images/ld_stackplot_recomb0.001.png" width="640" alt="LD decay stacked plot, recombination rate 0.001">
+
+**High recombination (rate 0.01, default)**
+
+<img src="docs/images/ld_plot_recomb0.01.jpg" width="640" alt="LD plot, recombination rate 0.01">
+
+<img src="docs/images/ld_stackplot_recomb0.01.png" width="640" alt="LD decay stacked plot, recombination rate 0.01">
 
 With little recombination LD stays high across the whole genome; as the recombination rate increases, LD drops and is confined to SNPs only a few hundred base pairs apart.
-
-Note on the last bar (≥ 10 kb): the simulated genome is circular, so SNPs far apart along the sequence can be close across its ends. This gives the extra strong LD in that bar at moderate and high recombination; at low recombination the bar is also noisier because fewer SNP pairs fall at each long distance. It is an artefact of the circular genome, not real LD at long range.
 
 # Verification
 
