@@ -1,4 +1,25 @@
 import os
+import re
+
+
+def read_user_tree(path):
+    """Check a user tree's tips and return its number of tips.
+
+    Tips must be the integers 0..N-1, each once. Binary, rooted and
+    ultrametric checks are done by SimBac (-t).
+    """
+    if not os.path.isfile(path):
+        raise ValueError("--user-tree: file not found: %s" % path)
+    with open(path) as fh:
+        newick = fh.read()
+    if ";" not in newick:
+        raise ValueError("--user-tree: not a Newick tree (no ';'): %s" % path)
+    tips = re.findall(r"[(,]\s*([^\s(),:;]+)\s*:", newick.split(";")[0])
+    if not tips or not all(t.isdigit() for t in tips):
+        raise ValueError("--user-tree: tip labels must be integers 0..N-1 (with branch lengths)")
+    if sorted(int(t) for t in tips) != list(range(len(tips))):
+        raise ValueError("--user-tree: tip labels must be 0..N-1, each exactly once")
+    return len(tips)
 
 
 def parsing_config(config):
@@ -76,7 +97,8 @@ def config2file(config, template="configfile_template.yaml"):
         template_data = file.read()
 
     for key, val in config.items():
-        template_data = template_data.replace("$" + key.upper(), str(val))
+        text = "null" if val is None else str(val)
+        template_data = template_data.replace("$" + key.upper(), text)
 
     os.makedirs(config["output_dir"], exist_ok=True)
     template_output = os.path.join(config["output_dir"], "configfile.yaml")

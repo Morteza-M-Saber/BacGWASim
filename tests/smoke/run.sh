@@ -1,5 +1,6 @@
 #!/bin/bash
-# Smoke test: run BacGWASim from this source tree on a tiny config, then check outputs.
+# Smoke test: run BacGWASim from this source tree on a tiny config (random tree, then a
+# user tree), then check outputs.
 # Usage: tests/smoke/run.sh <work_dir> [cores]
 # Needs the BacGWASim tools (bacgwasim-simbac, snp-sites, bcftools, plink, gcta64) on PATH.
 set -euo pipefail
@@ -12,3 +13,8 @@ export PYTHONPATH="$SRC/src${PYTHONPATH:+:$PYTHONPATH}"
 python -m bacgwasim.main --config "$SRC/tests/smoke/config.yaml" \
     --output-dir smoke_results --cores "$CORES" --latency-wait 30
 python "$SRC/tests/smoke/check.py" smoke_results
+# Same config on a user tree (40 tips, overrides num_species)
+python -m bacgwasim.main --config "$SRC/tests/smoke/config.yaml" \
+    --user-tree "$SRC/tests/smoke/tree.nwk" \
+    --output-dir smoke_tree_results --cores "$CORES" --latency-wait 30
+python "$SRC/tests/smoke/check.py" smoke_tree_results

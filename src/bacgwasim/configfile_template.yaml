@@ -3,6 +3,7 @@ output_dir: $OUTPUT_DIR
 
 # Genome simulation parameters
 num_species: $NUM_SPECIES
+user_tree: $USER_TREE
 genome_length: $GENOME_LENGTH
 mutation_rate: $MUTATION_RATE
 recomb_rate: $RECOMB_RATE

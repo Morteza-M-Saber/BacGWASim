@@ -7,7 +7,7 @@ import tempfile
 import yaml
 
 from . import __version__
-from .arg_parsing import config2file, parsing_config
+from .arg_parsing import config2file, parsing_config, read_user_tree
 
 
 def is_valid_config_file(parser, arg):
@@ -66,6 +66,15 @@ def main(sysargs=sys.argv[1:]):
         metavar="INT",
         type=int,
         help="Number of samples in the simulated population",
+    )
+    gen_group.add_argument(
+        "--user-tree",
+        default=None,
+        metavar="FILE",
+        help=(
+            "Newick tree to simulate on (rooted, binary, ultrametric, coalescent units, "
+            "tips 0..N-1); sets --num-species"
+        ),
     )
     gen_group.add_argument(
         "--genome-length", default=None, metavar="INT", type=int, help="Length of the genome (bp)"
@@ -255,6 +264,12 @@ def main(sysargs=sys.argv[1:]):
 
     # Parsing the configuration
     try:
+        if config.get("user_tree"):
+            config["user_tree"] = os.path.abspath(str(config["user_tree"]))
+            config["num_species"] = read_user_tree(config["user_tree"])
+            print("Using user tree %s (%d samples)" % (config["user_tree"], config["num_species"]))
+        else:
+            config["user_tree"] = None
         parsing_config(config)
     except ValueError as err:
         parser.error(str(err))

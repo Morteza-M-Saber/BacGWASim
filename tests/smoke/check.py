@@ -8,6 +8,7 @@ Exits 0 if every check passes, 1 otherwise.
 import os
 import sys
 
+import dendropy
 import pandas as pd
 import yaml
 
@@ -15,6 +16,18 @@ import yaml
 def count_vcf_records(path):
     with open(path) as fh:
         return sum(1 for line in fh if not line.startswith("#"))
+
+
+def clade_ages(path):
+    """Map each clade (frozenset of tip labels) to its age above the tips."""
+    tree = dendropy.Tree.get(path=path, schema="newick", rooting="force-rooted")
+    tree.calc_node_ages(is_force_max_age=True)
+    return {
+        frozenset(
+            "0" if t.taxon.label == "zero" else t.taxon.label for t in node.leaf_iter()
+        ): node.age
+        for node in tree.preorder_internal_node_iter()
+    }
 
 
 def main(out_dir):
@@ -81,6 +94,13 @@ def main(out_dir):
         check(
             list(Y.index) == list(X.index), "rep %d: phenotype samples match genotype samples" % rep
         )
+
+    if config.get("user_tree"):
+        given = clade_ages(config["user_tree"])
+        got = clade_ages(os.path.join(sim, "genSim/phylogeny.nwk"))
+        tol = 1e-4 * max(given.values())  # newick lengths have ~6 significant digits
+        same = given.keys() == got.keys() and all(abs(given[c] - got[c]) <= tol for c in given)
+        check(same, "simulated clonal tree == user tree (clades and node ages)")
 
     print("\n%d check(s) failed" % len(failures) if failures else "\nAll checks passed")
     return 1 if failures else 0

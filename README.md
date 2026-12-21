@@ -7,6 +7,13 @@ A simulator for Bacterial Machine learning and Genome-wide Association studies (
 
 ---
 
+## What's new in v3.0
+
+- Simulate on your own phylogenetic tree: `user_tree` / `--user-tree` (see [Using your own tree](#using-your-own-tree))
+- SimBac is now bundled ([third_party/simbac](third_party/simbac)) and built with BacGWASim; the separate `simbac` package is no longer needed
+- License changed from MIT to GPL-3.0-or-later (required by bundled SimBac)
+- Results identical to v2.2 for the same config and seed
+
 ## What's new in v2.2
 
 - Works with current tools: Python 3.11+, Snakemake 8/9, pandas 3, NumPy 2 (`pyvcf` no longer needed)
@@ -24,6 +31,8 @@ BacGWASim is designed to simulate whole-genomes and phenotypes of large bacteria
 ## Citations
 
 Original BacGWASim implementation paper: `Saber, Morteza M., Shapiro, B Jesse` [Benchmarking bacterial genome-wide association study methods using simulated genomes and phenotypes.](https://www.microbiologyresearch.org/content/journal/mgen/10.1099/mgen.0.000337#tab2) `Microbial Genomics https://doi.org/10.1099/mgen.0.000337`
+
+Genomes are simulated with a bundled, modified copy of SimBac ([third_party/simbac](third_party/simbac)): `Brown T, Didelot X, Wilson DJ, De Maio N` SimBac: simulation of whole bacterial genomes with homologous recombination. `Microbial Genomics https://doi.org/10.1099/mgen.0.000044`
 
 ## Requirements
 
@@ -100,7 +109,8 @@ All the simulation parameters are included in `configfile.yaml` (defaults shown)
 output_dir: results_BacGWASim  # Path to the output directory
 
 # Genome simulation parameters
-num_species: 200      # Number of samples in the simulated population
+num_species: 200      # Number of samples in the simulated population (ignored if user_tree is set)
+user_tree: null       # Optional Newick tree to simulate on, see README 'Using your own tree' (sets num_species)
 genome_length: 20000  # Length of the genome (.bp)
 mutation_rate: 0.06   # Mutation rate
 recomb_rate: 0.01     # Recombination rate
@@ -131,6 +141,21 @@ ld_maf: 0.1      # Minimum MinorAlleleFrequency of markers for LD plotting (Lowe
 cores: 1         # Number of cores available for computations
 latency_wait: 3  # Time to wait (in sec) after a job to ensure all files are present
 ```
+
+## Using your own tree
+
+By default the clonal genealogy is random. To simulate on your own tree instead, set `user_tree: my_tree.nwk` in the config (or `--user-tree my_tree.nwk`). Recombination and mutations are then simulated on that tree as SimBac would, and `num_species` is taken from the tree.
+
+The tree must be:
+
+- Newick, one tree, rooted and strictly binary
+- ultrametric (all tips at the same distance from the root)
+- branch lengths in coalescent units (as SimBac uses; SimBac trees are on average about 2 units tall)
+- tips labelled `0`, `1`, ..., `N-1`, each once
+
+Example (4 samples): `((0:0.3,1:0.3):0.9,(2:0.5,3:0.5):0.7);`
+
+A tree from a previous run (`simulations/genSim/phylogeny.nwk`, with `zero` renamed back to `0`) can be reused as is.
 
 ## Outputs
 
@@ -175,7 +200,7 @@ BacGWASim also outputs the simulated genotype in vcf format and phenotypes in gc
 
 ## Testing
 
-Run a quick end-to-end check (about 15 s; needs the tools above on `PATH`):
+Run a quick end-to-end check (about 30 s; needs the tools above on `PATH`):
 
 ```bash
 tests/smoke/run.sh /tmp/bacgwasim_smoke

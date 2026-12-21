@@ -10,13 +10,23 @@ Simulate phylogentic tree
 
 """
 
+def simbac_samples(wildcards):
+    if config.get("user_tree"):
+        return "-t '%s'" % config["user_tree"]
+    return "-N %d" % config["num_species"]
+
+
 rule genSim:
+    input:
+        tree = lambda wildcards: [config["user_tree"]] if config.get("user_tree") else [],
+    params:
+        samples = simbac_samples,
     output:
         fasta = "{output_dir}/simulations/genSim/genSim.fasta",
         phylogeny = temp("{output_dir}/simulations/genSim/genSim.nwk"),
     shell:
         "bacgwasim-simbac "
-        "-N {config[num_species]} "
+        "{params.samples} "
         "-B {config[genome_length]} "
         "-R {config[recomb_rate]} "
         "-r 0 "

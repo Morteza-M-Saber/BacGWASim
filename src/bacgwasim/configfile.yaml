@@ -2,7 +2,8 @@
 output_dir: results_BacGWASim  # Path to the output directory
 
 # Genome simulation parameters
-num_species: 200      # Number of samples in the simulated population
+num_species: 200      # Number of samples in the simulated population (ignored if user_tree is set)
+user_tree: null       # Optional Newick tree to simulate on, see README 'Using your own tree' (sets num_species)
 genome_length: 20000  # Length of the genome (.bp)
 mutation_rate: 0.06   # Mutation rate
 recomb_rate: 0.01     # Recombination rate
