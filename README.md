@@ -1,5 +1,5 @@
-[![Anaconda-Server Badge](https://anaconda.org/bioconda/bacgwasim/badges/installer/conda.svg)](https://conda.anaconda.org/bioconda)
-[![Bioconda](https://img.shields.io/conda/dn/bioconda/bacgwasim.svg?label=Bioconda)](https://bioconda.github.io/recipes/bacgwasim/README.html)
+[![Bioconda version](https://img.shields.io/conda/vn/bioconda/bacgwasim.svg?label=Bioconda)](https://anaconda.org/bioconda/bacgwasim)
+[![Bioconda downloads](https://img.shields.io/conda/dn/bioconda/bacgwasim.svg?label=Downloads)](https://bioconda.github.io/recipes/bacgwasim/README.html)
 
 # BacGWASim
 
@@ -27,6 +27,8 @@ BacGWASim is designed to simulate whole-genomes and phenotypes of large bacteria
 Original BacGWASim implementation paper: `Saber, Morteza M., Shapiro, B Jesse` [Benchmarking bacterial genome-wide association study methods using simulated genomes and phenotypes.](https://www.microbiologyresearch.org/content/journal/mgen/10.1099/mgen.0.000337#tab2) `Microbial Genomics https://doi.org/10.1099/mgen.0.000337`
 
 ## Installation
+
+BacGWASim is available on Bioconda: [bioconda.github.io/recipes/bacgwasim](https://bioconda.github.io/recipes/bacgwasim/README.html) (package files: [anaconda.org/bioconda/bacgwasim](https://anaconda.org/bioconda/bacgwasim)).
 
 With conda (recommended; `mamba` is faster):
 
