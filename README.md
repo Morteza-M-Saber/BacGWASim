@@ -3,7 +3,7 @@
 
 # BacGWASim
 
-A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v3.1.0)
+A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v3.1.1)
 
 ---
 
@@ -13,6 +13,7 @@ A simulator for Bacterial Machine learning and Genome-wide Association studies (
 - Consistent sample names in all outputs: `S001`, `S002`, ... (or your tree's names)
 - Works with current tools (Python 3.11+, Snakemake 8/9, NumPy 2, pandas 3); SimBac is bundled, no separate `simbac` package
 - `random_seed` makes the whole run reproducible (genomes, causal variants, phenotypes, plots)
+- LD decay plot with r² classes 0–0.2 / 0.2–0.4 / 0.4–0.6 / 0.6–1 and clearer layout (see [Simulation of LD decay](#simulation-of-ld-decay))
 - Bug fixes, clearer config errors, failed runs exit non-zero
 - License: GPL-3.0-or-later (was MIT)
 
