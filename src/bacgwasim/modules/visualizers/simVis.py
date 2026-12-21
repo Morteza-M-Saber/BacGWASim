@@ -100,8 +100,7 @@ def plot_dendrogram(icoord, dcoord, labels, ax):
     Nxticks = len(icoord) + 1
     xticks = np.linspace(gap / 2, 1 - gap / 2, Nxticks)
     ax.set_xticks(xticks * np.pi * 2)
-    ax.set_xticklabels(labels)
-    ax.tick_params(axis="x", which="major", labelsize=font_size(len(labels)))
+    ax.set_xticklabels([])
 
     # Setting limits to include outer polar plots
     ylim = ax.get_ylim()
@@ -125,13 +124,37 @@ def plot_dendrogram(icoord, dcoord, labels, ax):
         )
         ax.add_patch(circle)
 
+    # Sample labels, radial, between the circle and the genome bar
+    y_curr += radius * 1.5
+    renderer = ax.figure.canvas.get_renderer()
+    fontsize = font_size(len(labels))
+    probe = ax.text(0, 0, max(labels, key=len), fontsize=fontsize)  # longest label, unrotated
+    label_px = probe.get_window_extent(renderer).width
+    probe.remove()
+    # pixels -> units of the circle/bar coordinates (ax.transData._b)
+    to_units = ax.transData._b.inverted()
+    label_len = abs(to_units.transform((label_px, 0))[0] - to_units.transform((0, 0))[0])
+    for tick, label in zip(xticks, labels):
+        angle = tick * 360
+        flip = 90 < angle < 270  # keep text upright on the left side
+        ax.text(
+            *polar2z(tick * np.pi * 2, y_curr),
+            label,
+            transform=ax.transData._b,
+            rotation=angle + 180 if flip else angle,
+            rotation_mode="anchor",
+            ha="right" if flip else "left",
+            va="center",
+            fontsize=fontsize,
+        )
+
     # Drawing genomes
-    y_curr += radius * 2
+    y_curr += label_len + radius
     for tick, label in zip(xticks, labels):
         angle = tick * 360 - 90
         angle_rad = angle / 180 * np.pi
         x_rect, y_rect = polar2z(tick * np.pi * 2, y_curr)
-        height = ((y_max - y_min) - y_curr) * (1 - font_size(len(labels)) / 100 / 2)
+        height = ((y_max - y_min) - y_curr) * 0.98
         x_rect -= np.cos(angle_rad) * width / 2
         y_rect -= np.sin(angle_rad) * width / 2
 
