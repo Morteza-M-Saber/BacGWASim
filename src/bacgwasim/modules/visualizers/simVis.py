@@ -99,8 +99,26 @@ def plot_dendrogram(icoord, dcoord, labels, ax):
     # Setting limits to include outer polar plots
     ylim = ax.get_ylim()
     y_min, y_max = ylim[0], -ylim[0] / 2
-    y_curr = -y_min
     ax.set_ylim(y_min, y_max)
+
+    # Longest sample label, in units of the circle/bar coordinates (ax.transData._b);
+    # the outer ring grows by that length so long names do not squeeze the bars
+    renderer = ax.figure.canvas.get_renderer()
+    fontsize = font_size(len(labels))
+    probe = ax.text(0, 0, max(labels, key=len), fontsize=fontsize)  # unrotated
+    label_px = probe.get_window_extent(renderer).width
+    probe.remove()
+
+    def px_to_units(px):
+        to_units = ax.transData._b.inverted()
+        return abs(to_units.transform((px, 0))[0] - to_units.transform((0, 0))[0])
+
+    label_len = px_to_units(label_px)
+    for _ in range(3):  # converge: a larger ring changes the scale
+        y_max = -y_min / 2 + label_len
+        ax.set_ylim(y_min, y_max)
+        label_len = px_to_units(label_px)
+    y_curr = -y_min
 
     # Drawing class circles
     circum = -y_min * 2 * np.pi
@@ -120,14 +138,6 @@ def plot_dendrogram(icoord, dcoord, labels, ax):
 
     # Sample labels, radial, between the circle and the genome bar
     y_curr += radius * 1.5
-    renderer = ax.figure.canvas.get_renderer()
-    fontsize = font_size(len(labels))
-    probe = ax.text(0, 0, max(labels, key=len), fontsize=fontsize)  # longest label, unrotated
-    label_px = probe.get_window_extent(renderer).width
-    probe.remove()
-    # pixels -> units of the circle/bar coordinates (ax.transData._b)
-    to_units = ax.transData._b.inverted()
-    label_len = abs(to_units.transform((label_px, 0))[0] - to_units.transform((0, 0))[0])
     for tick, label in zip(xticks, labels):
         angle = tick * 360
         flip = 90 < angle < 270  # keep text upright on the left side
@@ -201,7 +211,7 @@ if phen_type == "cc":
     color_min, color_max = 1, 2
 
 elif phen_type == "quant":
-    data = pd.read_csv(input_phen, sep=" ", header=None, index_col=0)
+    data = pd.read_csv(input_phen, sep=" ", header=None, index_col=0, dtype={0: str})
     # Removing samples with unknown phenotype
     data = data[data[2] != -9.0]
     # Normalize the data
@@ -259,7 +269,7 @@ for variant_id, genotypes in read_vcf_genotypes(input_vcf):
 
 
 # Creating tree and pdm
-tree = dendropy.Tree.get(path=input_phylo, schema="newick")
+tree = dendropy.Tree.get(path=input_phylo, schema="newick", preserve_underscores=True)
 pdm = tree.phylogenetic_distance_matrix()
 
 # Selecting genomes (limit of max_genomes is plotted)

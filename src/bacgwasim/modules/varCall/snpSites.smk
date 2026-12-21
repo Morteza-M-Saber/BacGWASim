@@ -11,7 +11,7 @@ Call variants from genome simulations
 
 rule snpsites:
     input:
-        fasta = rules.genSim.output.fasta
+        fasta = rules.genSim_rename.output.fasta
     output:
         phylip = temp("{output_dir}/simulations/genSim/core.phylip"),
         vcf = temp("{output_dir}/simulations/genSim/core.vcf"),

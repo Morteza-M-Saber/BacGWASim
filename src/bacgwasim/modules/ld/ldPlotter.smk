@@ -46,6 +46,7 @@ rule ld_plink_r2:
     shell:
         "plink "
         "--vcf {input.vcf_subset} "
+        "--double-id "
         "--r2 square0 "
         "--out {params.output} "
         "--threads {threads} "

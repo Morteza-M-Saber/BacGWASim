@@ -5,31 +5,9 @@
 
 """
 
-rule vcfRefiner_file:
-    """ Creating the reheader file needed by bcftools. """
-    output:
-        file_rehead = temp("{output_dir}/rehead.tsv"),
-    shell:
-        "echo \"0 zero\" > {output.file_rehead}"
-
-
-rule vcfRefiner_reheader:
-    """ Changing sample 0 to sample zero as required by plink. """
-    input:
-        vcf = rules.snpsites.output.vcf,
-        file_rehead = rules.vcfRefiner_file.output.file_rehead,
-    output:
-        core_rehead = temp("{output_dir}/simulations/genSim/core_rehead.vcf"),
-    shell:
-        "bcftools reheader "
-        "--samples {input.file_rehead} "
-        "--output {output.core_rehead} "
-        "{input.vcf}"
-
-
 rule vcfRefiner_norm:
     input:
-        core_rehead = rules.vcfRefiner_reheader.output.core_rehead,
+        vcf = rules.snpsites.output.vcf,
     output:
         core_norm = temp("{output_dir}/simulations/genSim/sims_norm.vcf"),
     log:
@@ -39,7 +17,7 @@ rule vcfRefiner_norm:
         "-m "
         "-any "
         "-Ov -o {output.core_norm} "
-        "{input.core_rehead} "
+        "{input.vcf} "
         "&> {log}"
 
 
@@ -105,6 +83,7 @@ rule vcfRefiner_sim2plink:
         "plink "
         "--vcf {input.vcf} "
         "--allow-extra-chr "
+        "--double-id "
         "--keep-allele-order "
         "--make-bed "
         "--out {params.output} "
@@ -155,6 +134,7 @@ rule vcfRefiner_causalPool:
         "plink "
         "--vcf {input.vcf_pruned} "
         "--allow-extra-chr "
+        "--double-id "
         "--keep-allele-order "
         "--make-bed "
         "--out {params.output} "

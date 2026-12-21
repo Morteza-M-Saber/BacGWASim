@@ -3,13 +3,14 @@
 
 # BacGWASim
 
-A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v3.0.1)
+A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v3.1.0)
 
 ---
 
-## What's new in v3.0
+## What's new in v3.1
 
-- Simulate on your own phylogenetic tree: `user_tree` / `--user-tree` (see [Using your own tree](#using-your-own-tree))
+- Simulate on your own phylogenetic tree, with your own sample names: `user_tree` / `--user-tree` (see [Using your own tree](#using-your-own-tree))
+- Consistent sample names in all outputs: `S001`, `S002`, ... (or your tree's names)
 - Works with current tools (Python 3.11+, Snakemake 8/9, NumPy 2, pandas 3); SimBac is bundled, no separate `simbac` package
 - `random_seed` makes the whole run reproducible (genomes, causal variants, phenotypes, plots)
 - Bug fixes, clearer config errors, failed runs exit non-zero
@@ -108,15 +109,15 @@ The tree must be:
 - Newick, one tree, rooted and strictly binary
 - ultrametric (all tips at the same distance from the root)
 - branch lengths in coalescent units (as SimBac uses; SimBac trees are on average about 2 units tall)
-- tips labelled `0`, `1`, ..., `N-1`, each once
+- tip names unique, using letters, digits, `_`, `.` or `-` (e.g. isolate IDs); they become the sample names in all outputs
 
-Example (4 samples): `((0:0.3,1:0.3):0.9,(2:0.5,3:0.5):0.7);`
+Example (4 samples): `((isolate_A:0.3,isolate_B:0.3):0.9,(isolate_C:0.5,isolate_D:0.5):0.7);`
 
-A tree from a previous run (`simulations/genSim/phylogeny.nwk`, with `zero` renamed back to `0`) can be reused as is.
+A tree from a previous run (`simulations/genSim/phylogeny.nwk`) can be reused as is. Trees with tips `0`, `1`, ..., `N-1` (as written by SimBac) also work; their samples are named `S001`, `S002`, ...
 
 ## Outputs
 
-BacGWASim produces the following outputs in `<output_dir>/simulations/`:
+BacGWASim produces the following outputs in `<output_dir>/simulations/`. Samples are named `S001`, `S002`, ... (or by the user tree's tip names) in every file.
 
 ```
 genSim/
@@ -157,22 +158,32 @@ BacGWASim also outputs the simulated genotype in vcf format and phenotypes in gc
 
 ## Examples
 
-BacGWASim graphs the simulated genotype-phenotypes as color-coded phylogenetic tree and causal variants presence-absence as heat-map (red: present, blue: absent).
+Each plot shows the simulated phylogeny; the circle at each tip is the sample's phenotype (color scale at the bottom left), and the bar shows which causal variants the sample carries (red: present, blue: absent), one slot per causal variant.
 
-1. Simulation of a population of size 40 with 50 segregating sites as causal variants.
-   ![alt text](docs/images/mytree40_50.png)
+1. **Quantitative phenotype** (default): 40 samples, 8 causal variants, heritability 1.
+   `BacGWASim --num-species 40 --num-causal-var 8`
+   ![Example 1](docs/images/example1_quantitative.png)
 
-2. Simulation of a population of size 100 with 50 segregating sites as causal variants.
-   ![alt text](docs/images/mytree100_50.png)
+2. **Case-control phenotype**: 100 samples (50 cases, 50 controls), 16 causal variants.
+   `BacGWASim --num-species 100 --phen-type cc --case 50 --control 50 --num-causal-var 16`
+   ![Example 2](docs/images/example2_case_control.png)
 
-3. Simulation of a population of size 500 with 10 segregating sites as causal variants.
-   ![alt text](docs/images/mytree500_10.png)
+3. **Lower heritability**: 100 samples, 8 causal variants, heritability 0.5, so the phenotype follows the causal variants only in part.
+   `BacGWASim --num-species 100 --num-causal-var 8 --heritability 0.5`
+   ![Example 3](docs/images/example3_heritability.png)
 
-4. Simulation on a user-provided tree of 10 samples with 4 causal variants (`--user-tree tree.nwk --num-causal-var 4 --effect-size-odr 2,4`), where `tree.nwk` is:
+4. **Large population**: 500 samples, 10 causal variants with odds ratios 2 to 6.
+   `BacGWASim --num-species 500 --num-causal-var 10 --effect-size-odr 2,3,4,5,6`
+   ![Example 4](docs/images/example4_large.png)
+
+5. **Your own tree and sample names**: 13 isolates in five sequence types, 4 causal variants.
+   `BacGWASim --user-tree isolates.nwk --num-causal-var 4 --effect-size-odr 2,4`, where `isolates.nwk` is:
    ```
-   (((0:0.2,1:0.2):0.3,(2:0.1,3:0.1):0.4):1.0,((4:0.3,5:0.3):0.6,((6:0.3,9:0.3):0.1,(7:0.2,8:0.2):0.2):0.5):0.6);
+   (((ST131_1:0.1,ST131_2:0.1):0.2,(ST131_3:0.15,ST131_4:0.15):0.15):1.2,(((ST73_1:0.2,ST73_2:0.2):0.3,ST73_3:0.5):0.6,((ST95_1:0.25,ST95_2:0.25):0.45,((ST69_1:0.1,ST69_2:0.1):0.3,(ST10_1:0.2,ST10_2:0.2):0.2):0.3):0.4):0.4);
    ```
-   ![alt text](docs/images/usertree10_4.png)
+   ![Example 5](docs/images/example5_user_tree.png)
+
+All other parameters are the defaults (see [Simulation parameters](#simulation-parameters)); each command reproduces its plot (`simulations/phenSim/0/sim0.png`).
 
 # Verification
 

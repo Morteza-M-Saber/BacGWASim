@@ -12,20 +12,22 @@ import dendropy
 import pandas as pd
 import yaml
 
+from bacgwasim.names import generated_names, rename_newick, user_tree_names
+
 
 def count_vcf_records(path):
     with open(path) as fh:
         return sum(1 for line in fh if not line.startswith("#"))
 
 
-def clade_ages(path):
-    """Map each clade (frozenset of tip labels) to its age above the tips."""
-    tree = dendropy.Tree.get(path=path, schema="newick", rooting="force-rooted")
+def clade_ages(newick):
+    """Map each clade (frozenset of tip names) to its age above the tips."""
+    tree = dendropy.Tree.get(
+        data=newick, schema="newick", rooting="force-rooted", preserve_underscores=True
+    )
     tree.calc_node_ages(is_force_max_age=True)
     return {
-        frozenset(
-            "0" if t.taxon.label == "zero" else t.taxon.label for t in node.leaf_iter()
-        ): node.age
+        frozenset(t.taxon.label for t in node.leaf_iter()): node.age
         for node in tree.preorder_internal_node_iter()
     }
 
@@ -75,6 +77,17 @@ def main(out_dir):
         check(n_var == config["num_var"], "sims.vcf has num_var=%d variants" % config["num_var"])
 
     X = pd.read_pickle(os.path.join(sim, "genSim/sims.pickle"))
+    if config.get("user_tree"):
+        expected_names = user_tree_names(config["user_tree"])[0]
+    else:
+        expected_names = generated_names(n_samples)
+    check(
+        sorted(X.index) == sorted(expected_names),
+        "sample names %s..%s" % (expected_names[0], expected_names[-1]),
+    )
+    with open(os.path.join(sim, "genSim/genSim.fasta")) as fh:
+        fasta_names = [line[1:].strip() for line in fh if line.startswith(">")]
+    check(fasta_names == expected_names, "FASTA sample names match")
     check(
         X.shape == (n_samples, n_var),
         "sims.pickle shape %s == (%d, %d)" % (X.shape, n_samples, n_var),
@@ -96,8 +109,10 @@ def main(out_dir):
         )
 
     if config.get("user_tree"):
-        given = clade_ages(config["user_tree"])
-        got = clade_ages(os.path.join(sim, "genSim/phylogeny.nwk"))
+        names, simbac_newick = user_tree_names(config["user_tree"])
+        given = clade_ages(rename_newick(simbac_newick, names))
+        with open(os.path.join(sim, "genSim/phylogeny.nwk")) as fh:
+            got = clade_ages(fh.read())
         tol = 1e-4 * max(given.values())  # newick lengths have ~6 significant digits
         same = given.keys() == got.keys() and all(abs(given[c] - got[c]) <= tol for c in given)
         check(same, "simulated clonal tree == user tree (clades and node ages)")
