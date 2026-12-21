@@ -11,7 +11,7 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 authors = [{ name = "Masih M. Saber", email = "morteza.mahmoudisaber@gmail.com" }]
 requires-python = ">=3.11"
-# Python deps are listed for reference; the external tools (SimBac, snp-sites,
+# Python deps are listed for reference; the external tools (bundled SimBac, snp-sites,
 # bcftools>=1.11, plink 1.9, GCTA) come from conda, see requirements.yaml.
 dependencies = [
     "numpy",

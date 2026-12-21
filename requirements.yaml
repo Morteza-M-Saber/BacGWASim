@@ -15,5 +15,7 @@ dependencies:
   - bcftools=1.25
   - plink=1.90
   - gcta=1.94.1
-  - simbac=0.1a
+  - cxx-compiler
+  - gsl=2.6
+  - make
   - pip

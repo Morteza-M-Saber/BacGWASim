@@ -15,4 +15,6 @@ Please cite: Brown T, Didelot X, Wilson DJ, De Maio N. SimBac: simulation of who
 
 ## Build
 
-    g++ *.cpp -lgsl -lgslcblas -lm -O3 -o SimBac
+Built as `bacgwasim-simbac` (so it does not clash with the Bioconda `simbac` package):
+
+    make install PREFIX=$CONDA_PREFIX

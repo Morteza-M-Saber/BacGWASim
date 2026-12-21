@@ -6,4 +6,8 @@ build/
 dist/
 __pycache__/
 src/bacgwasim/__pycache__/
-*.egg-info/.ruff_cache/
+*.egg-info/
+.ruff_cache/
+
+# bundled SimBac build
+third_party/simbac/bacgwasim-simbac

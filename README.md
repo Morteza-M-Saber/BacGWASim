@@ -41,7 +41,7 @@ Between parenthesis the versions the script was tested against:
 - `plink` (1.9)
 - `GCTA` (1.94.1)
 - `snp-sites` (2.5.1)
-- `simbac` (0.1a)
+- C++ compiler, `make` and `GSL` (2.6), to build the bundled [SimBac](third_party/simbac)
 
 ## Installation - Using conda
 BacGWASim is currently available on Bioconda. To install, run the following command. It is recommended to use `mamba` instead of `conda` for a quicker installation.
@@ -68,11 +68,14 @@ cd BacGWASim
 mamba env create --file requirements.yaml
 ```
 
-3. Install the python package.
+3. Build the bundled SimBac and install the python package.
 
 ```bash
+make -C third_party/simbac install PREFIX=$CONDA_PREFIX
 pip install .
 ```
+
+On Linux with an older glibc (< 2.34), add `sysroot_linux-64=2.28` to the environment before running `make`.
 
 4. Copy the default config and edit it, or pass arguments on the command line (`BacGWASim --help`).
 
