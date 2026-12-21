@@ -60,9 +60,7 @@ def LDstackplot(dist, r2, max_dist, out, figsize, colors):
     bottom = np.zeros(n_bins)
     handles = []
     for c in reversed(range(len(R2_CLASSES) - 1)):  # strongest LD at the bottom
-        label = "%g < $R^2$ \u2264 %g" % (R2_CLASSES[c], R2_CLASSES[c + 1])
-        if c == 0:
-            label = "0 \u2264 $R^2$ \u2264 %g" % R2_CLASSES[1]
+        label = "%g < $R^2$ < %g" % (R2_CLASSES[c], R2_CLASSES[c + 1])
         h = plt.bar(
             x, data[c], bottom=bottom, color=colors[c], label=label, edgecolor="white", width=1
         )
@@ -71,18 +69,19 @@ def LDstackplot(dist, r2, max_dist, out, figsize, colors):
 
     names = ["[%s, %s[" % (format_kb(a), format_kb(b)) for a, b in zip(edges[:-2], edges[1:-1])]
     names.append("\u2265 %s" % format_kb(edges[-2]))
-    plt.xticks(x, names, rotation=45, ha="right", rotation_mode="anchor", fontsize=14)
-    plt.yticks(fontsize=14)
-    plt.xlabel("Distance (kb)", fontsize=16)
-    plt.ylabel("Proportion (mean $R^2$ per SNP distance)", fontsize=15)
+    plt.xticks(x, names, rotation="vertical", fontsize=20)
+    plt.yticks(fontsize=20)
+    plt.xlabel("Distance (kb)", fontsize=22)
+    plt.ylabel("Proportion of SNP distances", fontsize=22)
     plt.legend(
         handles[::-1],
         [h.get_label() for h in handles[::-1]],
-        loc="lower center",
-        bbox_to_anchor=(0.5, 1.0),
-        ncol=2,
+        loc="center left",
+        bbox_to_anchor=(1.01, 0.5),
+        fontsize=18,
         frameon=False,
-        fontsize=14,
+        title="Mean $R^2$",
+        title_fontsize=19,
     )
 
     ax = plt.gca()
@@ -132,4 +131,4 @@ i, j = np.tril_indices(N, -1)
 dist = np.abs(pos[i] - pos[j])
 r2 = data[i, j]
 
-LDstackplot(dist, r2, genome_length, out, "16,16", colors)
+LDstackplot(dist, r2, genome_length, out, "26,16", colors)
