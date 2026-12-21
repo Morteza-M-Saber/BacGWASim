@@ -19,84 +19,89 @@ def format_kb(num):
         return str(num / 1000)
 
 
-def in_between(a, b, c):
-    """Returns True if b is a < b <= c"""
-    return a < b and b <= c
+R2_CLASSES = [0, 0.2, 0.4, 0.6, 1]  # r2 classes as in the BacGWASim paper, plus 0-0.2
+DIST_EDGES = [0, 50, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000]
+DIST_EDGES += [10**6 * k for k in (1, 2, 5, 10, 20)]
 
 
-def LDstackplot(dist, r2, out, figsize, colors):
-    boundaries = [0.2, 0.4, 0.6, 0.8, 1]
+def distance_edges(max_dist):
+    """Bin edges up to max_dist (inclusive last bin)."""
+    edges = [e for e in DIST_EDGES if e < max_dist]
+    return edges + [max_dist]
 
-    # changing matplotlib the default style
-    matplotlib.style.use("ggplot")
 
-    # averaging all the r2 square for a specific distance and make a dictionary out of of it
-    dist_dict = {}
-    for _dist, _r2 in zip(dist, r2):
-        if _dist not in dist_dict:
-            dist_dict[_dist] = [_r2]
-        else:
-            dist_dict[_dist].append(_r2)
-    for item in dist_dict:
-        dist_dict[item] = np.mean(dist_dict[item])
+def LDstackplot(dist, r2, max_dist, out, figsize, colors):
+    """Stacked bars: for each distance bin, the share of SNP distances whose mean r2
+    falls in each r2 class. dist is circular (shorter way around the genome)."""
+    dist = np.asarray(dist)
+    r2 = np.asarray(r2, dtype=float)
+    ok = ~np.isnan(r2)
+    dist, r2 = dist[ok], r2[ok]
 
-    # summarizing the r2 linkage score for 1000bp window across the 500kb
-    keylist = sorted(dist_dict.keys())
+    # mean r2 per distance
+    uniq, inv = np.unique(dist, return_inverse=True)
+    mean_r2 = np.bincount(inv, weights=r2) / np.bincount(inv)
 
-    bins = [50, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000]
-    inds = np.digitize(keylist, bins)
-    max_bin = np.max(inds)
+    edges = distance_edges(max_dist)
+    n_bins = len(edges) - 1
+    dist_bin = np.clip(np.searchsorted(edges, uniq, side="right") - 1, 0, n_bins - 1)
+    n_classes = len(R2_CLASSES) - 1
+    r2_class = np.clip(np.searchsorted(R2_CLASSES, mean_r2, side="left") - 1, 0, n_classes - 1)
 
-    dist_dict_sum = {}
-    for Range in inds:
-        dist_dict_sum[Range] = []
-    for Value in zip(keylist, inds):
-        # value[1] is equal to range value, here we accumulated all the r2 values relating to a bin
-        dist_dict_sum[Value[1]].append(dist_dict[Value[0]])
+    # data[c][b] = share of distances in bin b with mean r2 in class c
+    data = np.zeros((len(R2_CLASSES) - 1, n_bins))
+    for b in range(n_bins):
+        in_bin = dist_bin == b
+        if in_bin.any():
+            data[:, b] = np.bincount(r2_class[in_bin], minlength=len(R2_CLASSES) - 1) / in_bin.sum()
 
-    data = [list() for n in range(len(boundaries) - 1)]
-    for item in dist_dict_sum:
-        size_bin = len(dist_dict_sum[item])
-        for i in range(len(boundaries) - 1):
-            filt = filter(
-                lambda x: in_between(boundaries[i], x, boundaries[i + 1]), dist_dict_sum[item]
-            )
-            data[i].append(len(list(filt)) / size_bin)
-
-    # Data
-    r = [item for item in range(max_bin + 1)]  # number of bins
-
-    # plot
     plt.figure(figsize=(float(figsize.split(",")[0]) / 2.54, float(figsize.split(",")[1]) / 2.54))
+    x = np.arange(n_bins)
+    bottom = np.zeros(n_bins)
+    handles = []
+    for c in reversed(range(len(R2_CLASSES) - 1)):  # strongest LD at the bottom
+        label = "%g < $R^2$ \u2264 %g" % (R2_CLASSES[c], R2_CLASSES[c + 1])
+        if c == 0:
+            label = "0 \u2264 $R^2$ \u2264 %g" % R2_CLASSES[1]
+        h = plt.bar(
+            x, data[c], bottom=bottom, color=colors[c], label=label, edgecolor="white", width=1
+        )
+        handles.append(h)
+        bottom += data[c]
 
-    # Flipping some data to reorder the bars
-    data = data[::-1]
-    boundaries = boundaries[::-1]
-    labels = list()
-    for i in range(len(boundaries) - 1):
-        bottom = [sum(x) for x in zip(*data[:i], [0] * len(data[0]))]
-        label = str(boundaries[i + 1]) + " < $R^2$ < " + str(boundaries[i])
-        plt.bar(r, data[i], bottom=bottom, color=colors[i], label=label, edgecolor="white", width=1)
-        labels.append(label)
+    names = ["[%s, %s[" % (format_kb(a), format_kb(b)) for a, b in zip(edges[:-2], edges[1:-1])]
+    names.append("[%s, %s]" % (format_kb(edges[-2]), format_kb(edges[-1])))
+    plt.xticks(x, names, rotation="vertical")
+    plt.xlabel("Distance around the circular genome (kb)")
+    plt.ylabel("Proportion (mean $R^2$ per SNP distance)")
+    plt.legend(
+        handles[::-1],
+        [h.get_label() for h in handles[::-1]],
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncol=2,
+        frameon=False,
+    )
 
-    # Custom x axis
-    names = list()
-    named_bins = [0] + bins
-    for i in range(max_bin):
-        name = "[" + format_kb(named_bins[i]) + ", " + format_kb(named_bins[i + 1]) + "["
-        names.append(name)
-    names.append("[" + format_kb(named_bins[max_bin]) + ", ")
-    plt.xticks(r, names, rotation="vertical")
-    plt.xlabel("Distance (kb)")
-    plt.ylabel("$R^2$ score")
-
-    # Add a legend
-    plt.legend(reversed(plt.legend().legend_handles), reversed(labels))
-
-    # Show graphic
-    plt.grid(True)
+    ax = plt.gca()
+    ax.set_ylim(0, 1)
+    ax.set_axisbelow(True)
+    ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
     plt.tight_layout()
     plt.savefig(out, dpi=300)
+
+
+def genome_length_from_vcf(path):
+    """Genome length from the ##contig=<...,length=N> header, or None."""
+    with open(path) as fh:
+        for line in fh:
+            if not line.startswith("##"):
+                break
+            if line.startswith("##contig") and "length=" in line:
+                return int(line.split("length=")[1].split(",")[0].split(">")[0])
+    return None
 
 
 def read_vcf_table(path, **kwargs):
@@ -110,22 +115,20 @@ def read_vcf_table(path, **kwargs):
 ld = snakemake.input.ld
 vcf = snakemake.input.vcf_subset
 out = snakemake.output.ld_stackplot
-colors = ["#b5ffb9", "#f9bc86", "#a3acff", "#FF0000"]
+colors = ["#ffe066", "#FF0000", "#a3acff", "#b5ffb9"]  # 0-0.2, 0.2-0.4, 0.4-0.6, 0.6-1
 
 # Loading data
 data = np.genfromtxt(ld)
 N = data.shape[0]
 
-# Loading VCF data
-vcf = read_vcf_table(vcf, usecols=["POS"]).to_dict()["POS"]
+# SNP positions and genome length (VCF contig header)
+pos = read_vcf_table(vcf, usecols=["POS"])["POS"].to_numpy()
+genome_length = genome_length_from_vcf(vcf) or int(pos.max())
 
-# Parsing data to get [(DIST, R2), ...]
-dist = [
-    np.abs(vcf[li] - vcf[col])
-    for line in range(N)
-    for li, col in zip(range(line, N), range(0, N - line))
-]
+# All SNP pairs (no self-pairs); distance is the shorter way around the circular genome
+i, j = np.tril_indices(N, -1)
+lin = np.abs(pos[i] - pos[j])
+dist = np.minimum(lin, genome_length - lin)
+r2 = data[i, j]
 
-r2 = [data[li, col] for line in range(N) for li, col in zip(range(line, N), range(0, N - line))]
-
-LDstackplot(dist, r2, out, "16,16", colors)
+LDstackplot(dist, r2, genome_length // 2, out, "16,16", colors)

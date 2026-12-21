@@ -137,7 +137,7 @@ phenSim/<i>/               # one folder per phenotype replicate
 
 ld/
   ld_plot.png            # Genome-wide linkage disequilibrium (LD) plot
-  ld_stackplot.png       # Plot illustrating the relationship between R2 and distance of SNPs
+  ld_stackplot.png       # LD decay: r2 classes by SNP distance (circular genome)
   sims_subset.vcf        # Subset of the sims_no_selection.vcf file used for the plots
 
 ```
@@ -184,6 +184,25 @@ Each plot shows the simulated phylogeny; the circle at each tip is the sample's 
    ![Example 5](docs/images/example5_user_tree.png)
 
 All other parameters are the defaults (see [Simulation parameters](#simulation-parameters)); each command reproduces its plot (`simulations/phenSim/0/sim0.png`).
+
+# Simulation of LD decay
+
+In bacteria, linkage disequilibrium (LD) between two SNPs falls with the distance between them, mainly within the length of a recombination import, and then levels off at a baseline set by the clonal population structure. How fast LD decays depends on the recombination rate. BacGWASim shows this in two plots per run (`simulations/ld/`):
+
+- `ld_plot.png`: r² between SNP pairs along the genome (the bar on top marks SNP positions).
+- `ld_stackplot.png`: for each distance bin, the proportion of SNP distances whose mean r² falls in each r² class (0–0.2, 0.2–0.4, 0.4–0.6, 0.6–1). The genome is circular, so distance is measured the shorter way around (at most half the genome length).
+
+The three runs below differ only in the recombination rate (200 samples, all other parameters default):
+
+```bash
+BacGWASim --num-species 200 --recomb-rate 0.0001
+BacGWASim --num-species 200 --recomb-rate 0.001
+BacGWASim --num-species 200 --recomb-rate 0.01
+```
+
+![LD decay at three recombination rates](docs/images/ld_decay.jpg)
+
+With little recombination LD stays high across the whole genome; as the recombination rate increases, LD drops and is confined to SNPs only a few hundred base pairs apart.
 
 # Verification
 
