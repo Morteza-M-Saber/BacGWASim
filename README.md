@@ -3,9 +3,36 @@
 
 # BacGWASim
 
-A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v3.1.1)
+**Simulate bacterial populations with realistic genomes and phenotypes, and measure linkage disequilibrium in your own data.**
 
----
+BacGWASim generates whole-genome variants, phylogenies and phenotypes of bacterial populations with known causal variants, the ground truth needed to test and benchmark bacterial GWAS and machine-learning methods. It models what makes bacteria hard to analyse: strong genome-wide linkage disequilibrium (LD), recombination and population structure.
+
+<img src="docs/images/example1_quantitative.png" width="420" alt="Simulated phylogeny with phenotypes and causal variants"> <img src="docs/images/ld_decay_curve_spn.png" width="420" alt="LD decay in Streptococcus pneumoniae">
+
+## Features
+
+- **Genomes and phylogenies**: any number of samples, genome length, mutation and recombination rates; random trees or [your own tree with your own sample names](#using-your-own-tree)
+- **Phenotypes with known causal variants**: quantitative or case-control, chosen number of causal variants, effect sizes, heritability and prevalence, many replicates per population
+- **Ready for analysis**: VCF, FASTA alignment, Newick tree, GCTA phenotype files and pandas pickles for GWAS tools and machine learning ([outputs](#outputs))
+- **LD and LD-decay plots for simulations and for real populations**: `BacGWASim ld --vcf your.vcf.gz` plots LD of your isolates and writes a table to compare with simulations ([LD and LD-decay plots](#ld-and-ld-decay-plots))
+- **Reproducible**: one random seed fixes the whole run
+- **Easy to install**: one conda command from [Bioconda](https://bioconda.github.io/recipes/bacgwasim/README.html), Linux and macOS
+
+## Quick start
+
+```bash
+conda create -n BacGWASim bacgwasim -c conda-forge -c bioconda
+conda activate BacGWASim
+
+BacGWASim --num-species 100 --cores 4                         # simulate 100 genomes and phenotypes
+BacGWASim ld --vcf my_isolates.vcf.gz --output-dir ld_results  # LD plots for your own data
+```
+
+Results are written to `results_BacGWASim/simulations/` ([outputs](#outputs)); `BacGWASim --help` and `BacGWASim ld --help` list all options.
+
+## Contents
+
+[What's new](#whats-new-in-v32) · [Installation](#installation) · [Usage](#usage) · [Simulation parameters](#simulation-parameters) · [Using your own tree](#using-your-own-tree) · [Outputs](#outputs) · [Examples](#examples) · [LD and LD-decay plots](#ld-and-ld-decay-plots) · [Citation](#citations) · [License](#license)
 
 ## What's new in v3.2
 
@@ -26,7 +53,7 @@ A simulator for Bacterial Machine learning and Genome-wide Association studies (
 
 Identification of genomic elements underlying bacterial phenotypes such as resistance to antibiotics, virulence and fermentation is a fundamental step for a better understanding of the molecular mechanisms of these traits, and may be able to inform new clinical, industrial and agricultural interventions.
 
-BacGWASim is designed to simulate whole-genomes and phenotypes of large bacterial populations focusing on unique characteristics of bacteria such as strong genome-wide linkage disequilibrium and population stratification. The data produced by BacGWASim provides a mean to 1) evaluate the power and limitations of existing bacterial Machine learning and Genome-Wide assoctation study methods and 2) develop and benchmark novel tools for bacterial genotype to phenotype mapping tools.
+BacGWASim is designed to simulate whole-genomes and phenotypes of large bacterial populations focusing on unique characteristics of bacteria such as strong genome-wide linkage disequilibrium and population stratification. The data produced by BacGWASim provides a means to 1) evaluate the power and limitations of existing bacterial Machine learning and genome-wide association study methods and 2) develop and benchmark novel tools for bacterial genotype-to-phenotype mapping.
 
 ## Citations
 
@@ -282,10 +309,11 @@ To simulate a population with LD like yours, run `BacGWASim ld` on your data, si
 
 ```python
 import pandas as pd
+
 real = pd.read_csv("ld_results/ld_decay.csv")
 sim = pd.read_csv("results_BacGWASim/simulations/ld/ld_decay.csv")
-print(real.merge(sim, on="distance_bin_kb", suffixes=("_real", "_sim"))
-      [["distance_bin_kb", "mean_r2_pairs_real", "mean_r2_pairs_sim"]])
+both = real.merge(sim, on="distance_bin_kb", suffixes=("_real", "_sim"))
+print(both[["distance_bin_kb", "mean_r2_pairs_real", "mean_r2_pairs_sim"]])
 ```
 
 # Verification
