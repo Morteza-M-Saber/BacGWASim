@@ -253,7 +253,7 @@ The VCF holds haploid SNP calls of your isolates against one reference genome (p
 
 With 1000 SNPs a run takes under a minute (0.5 GB memory). `ld_plot.png` draws one cell per SNP pair, so time and memory grow with the square of `--snp-limit` (2000 SNPs: about 2 minutes, 1.4 GB; 5000 SNPs: about 11 minutes, 8 GB). The stacked plot uses the mean r² of each distance and so changes with `--snp-limit`; the curve and the `mean_r2_pairs` column of `ld_decay.csv` do not, so use those to compare populations.
 
-**Example: *Streptococcus pneumoniae*.** 603 genomes from Massachusetts (SNPs against the Spn23F reference, about 2.2 Mb; data from the [pyseer tutorial](https://doi.org/10.6084/m9.figshare.7588832)):
+**Example: *Streptococcus pneumoniae*.** 603 genomes from Massachusetts (SNPs against the Spn23F reference, about 2.2 Mb; data from [pyseer](https://doi.org/10.6084/m9.figshare.7588832)):
 
 ```bash
 BacGWASim ld --vcf snps.vcf.gz --output-dir ld_pneumo --threads 4
