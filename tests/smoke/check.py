@@ -63,7 +63,13 @@ def main(out_dir):
         ]:
             expected.append("phenSim/%d/%s" % (rep, name))
     if config["plot_ld"]:
-        expected += ["ld/ld_plot.png", "ld/ld_stackplot.png", "ld/sims_subset.vcf"]
+        expected += [
+            "ld/ld_plot.png",
+            "ld/ld_stackplot.png",
+            "ld/ld_decay.csv",
+            "ld/ld_decay_curve.png",
+            "ld/sims_subset.vcf",
+        ]
 
     for rel in expected:
         path = os.path.join(sim, rel)

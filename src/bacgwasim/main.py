@@ -28,7 +28,15 @@ def str2bool(arg):
         raise argparse.ArgumentTypeError("Boolean value expected.")
 
 
-def main(sysargs=sys.argv[1:]):
+def main(sysargs=None):
+    if sysargs is None:
+        sysargs = sys.argv[1:]
+    # Subcommand: LD plots for any haploid bacterial VCF
+    if sysargs[:1] == ["ld"]:
+        from .ld import main as ld_main
+
+        return ld_main(sysargs[1:])
+
     # Path
     bac_path = os.path.dirname(os.path.realpath(__file__))
     snakefile_path = os.path.join(bac_path, "Snakefile")
@@ -39,7 +47,12 @@ def main(sysargs=sys.argv[1:]):
         return argparse.HelpFormatter(prog, max_help_position=52)
 
     parser = argparse.ArgumentParser(
-        prog="BacGWASim", description="Description", formatter_class=formatter
+        prog="BacGWASim",
+        description=(
+            "Simulate bacterial genomes and phenotypes. "
+            "To plot LD for your own VCF instead, run: BacGWASim ld -h"
+        ),
+        formatter_class=formatter,
     )
     parser.add_argument(
         "--version",
@@ -245,7 +258,7 @@ def main(sysargs=sys.argv[1:]):
     )
 
     # Parsing args
-    args = parser.parse_args()
+    args = parser.parse_args(sysargs)
 
     # Loading default config values
     with open(config_path) as file:

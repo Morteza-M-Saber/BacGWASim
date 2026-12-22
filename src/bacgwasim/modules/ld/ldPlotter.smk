@@ -71,5 +71,7 @@ rule ld_stackplot:
         vcf_subset = rules.ld_plotter_helper1.output.subset,
     output:
         ld_stackplot = "{output_dir}/simulations/ld/ld_stackplot.png",
+        curve = "{output_dir}/simulations/ld/ld_decay_curve.png",
+        table = "{output_dir}/simulations/ld/ld_decay.csv",
     script:
         "ld_stackplot.py"

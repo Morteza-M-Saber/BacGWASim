@@ -3,9 +3,41 @@
 
 # BacGWASim
 
-A simulator for Bacterial Machine learning and Genome-wide Association studies (BacGWASim v3.1.1)
+**Simulate bacterial populations with realistic genomes and phenotypes, and measure linkage disequilibrium in your own data.**
 
----
+BacGWASim generates whole-genome variants, phylogenies and phenotypes of bacterial populations with known causal variants, the ground truth needed to test and benchmark bacterial GWAS and machine-learning methods. It models what makes bacteria hard to analyse: strong genome-wide linkage disequilibrium (LD), recombination and population structure.
+
+<img src="docs/images/example1_quantitative.png" width="420" alt="Simulated phylogeny with phenotypes and causal variants"> <img src="docs/images/ld_decay_curve_spn.png" width="420" alt="LD decay in Streptococcus pneumoniae">
+
+## Features
+
+- **Genomes and phylogenies**: any number of samples, genome length, mutation and recombination rates; random trees or [your own tree with your own sample names](#using-your-own-tree)
+- **Phenotypes with known causal variants**: quantitative or case-control, chosen number of causal variants, effect sizes, heritability and prevalence, many replicates per population
+- **Ready for analysis**: VCF, FASTA alignment, Newick tree, GCTA phenotype files and pandas pickles for GWAS tools and machine learning ([outputs](#outputs))
+- **LD and LD-decay plots for simulations and for real populations**: `BacGWASim ld --vcf your.vcf.gz` plots LD of your isolates and writes a table to compare with simulations ([LD and LD-decay plots](#ld-and-ld-decay-plots))
+- **Reproducible**: one random seed fixes the whole run
+- **Easy to install**: one conda command from [Bioconda](https://bioconda.github.io/recipes/bacgwasim/README.html), Linux and macOS
+
+## Quick start
+
+```bash
+conda create -n BacGWASim bacgwasim -c conda-forge -c bioconda
+conda activate BacGWASim
+
+BacGWASim --num-species 100 --cores 4                         # simulate 100 genomes and phenotypes
+BacGWASim ld --vcf my_isolates.vcf.gz --output-dir ld_results  # LD plots for your own data
+```
+
+Results are written to `results_BacGWASim/simulations/` ([outputs](#outputs)); `BacGWASim --help` and `BacGWASim ld --help` list all options.
+
+## Contents
+
+[What's new](#whats-new-in-v32) · [Installation](#installation) · [Usage](#usage) · [Simulation parameters](#simulation-parameters) · [Using your own tree](#using-your-own-tree) · [Outputs](#outputs) · [Examples](#examples) · [LD and LD-decay plots](#ld-and-ld-decay-plots) · [Citation](#citations) · [License](#license)
+
+## What's new in v3.2
+
+- `BacGWASim ld`: LD and LD-decay plots for your own VCF (real populations), the same plots as for simulations (see [LD and LD-decay plots](#ld-and-ld-decay-plots))
+- New LD outputs: `ld_decay_curve.png` (mean r² against distance) and `ld_decay.csv` (per-distance table for comparing populations and simulations)
 
 ## What's new in v3.1
 
@@ -13,7 +45,7 @@ A simulator for Bacterial Machine learning and Genome-wide Association studies (
 - Consistent sample names in all outputs: `S001`, `S002`, ... (or your tree's names)
 - Works with current tools (Python 3.11+, Snakemake 8/9, NumPy 2, pandas 3); SimBac is bundled, no separate `simbac` package
 - `random_seed` makes the whole run reproducible (genomes, causal variants, phenotypes, plots)
-- LD decay plot with r² classes 0–0.2 / 0.2–0.4 / 0.4–0.6 / 0.6–1 and clearer layout (see [Simulation of LD decay](#simulation-of-ld-decay))
+- LD decay plot with r² classes 0–0.2 / 0.2–0.4 / 0.4–0.6 / 0.6–1 and clearer layout (see [LD and LD-decay plots](#ld-and-ld-decay-plots))
 - Bug fixes, clearer config errors, failed runs exit non-zero
 - License: GPL-3.0-or-later (was MIT)
 
@@ -21,7 +53,7 @@ A simulator for Bacterial Machine learning and Genome-wide Association studies (
 
 Identification of genomic elements underlying bacterial phenotypes such as resistance to antibiotics, virulence and fermentation is a fundamental step for a better understanding of the molecular mechanisms of these traits, and may be able to inform new clinical, industrial and agricultural interventions.
 
-BacGWASim is designed to simulate whole-genomes and phenotypes of large bacterial populations focusing on unique characteristics of bacteria such as strong genome-wide linkage disequilibrium and population stratification. The data produced by BacGWASim provides a mean to 1) evaluate the power and limitations of existing bacterial Machine learning and Genome-Wide assoctation study methods and 2) develop and benchmark novel tools for bacterial genotype to phenotype mapping tools.
+BacGWASim is designed to simulate whole-genomes and phenotypes of large bacterial populations focusing on unique characteristics of bacteria such as strong genome-wide linkage disequilibrium and population stratification. The data produced by BacGWASim provides a means to 1) evaluate the power and limitations of existing bacterial Machine learning and genome-wide association study methods and 2) develop and benchmark novel tools for bacterial genotype-to-phenotype mapping.
 
 ## Citations
 
@@ -57,6 +89,7 @@ On Linux with an older glibc (< 2.34), add `sysroot_linux-64=2.28` to the enviro
 BacGWASim --cores 4                            # default parameters
 BacGWASim --config my_config.yaml --cores 4    # your parameters
 BacGWASim --help                               # all options
+BacGWASim ld --vcf my.vcf.gz --output-dir ld   # LD plots for your own data
 ```
 
 Start `my_config.yaml` from the [default config](src/bacgwasim/configfile.yaml); any option can also be given on the command line (it overrides the config). If the filesystem is slow, increase `--latency-wait`.
@@ -141,6 +174,8 @@ phenSim/<i>/               # one folder per phenotype replicate
 ld/
   ld_plot.png            # Genome-wide linkage disequilibrium (LD) plot
   ld_stackplot.png       # LD decay: r2 classes by SNP distance
+  ld_decay_curve.png     # LD decay: mean r2 of SNP pairs by distance
+  ld_decay.csv           # LD decay table per distance bin
   sims_subset.vcf        # Subset of the sims_no_selection.vcf file used for the plots
 
 ```
@@ -188,14 +223,53 @@ Each plot shows the simulated phylogeny; the circle at each tip is the sample's 
 
 All other parameters are the defaults (see [Simulation parameters](#simulation-parameters)); each command reproduces its plot (`simulations/phenSim/0/sim0.png`).
 
-# Simulation of LD decay
+# LD and LD-decay plots
 
-In bacteria, linkage disequilibrium (LD) between two SNPs falls with the distance between them, mainly within the length of a recombination import, and then levels off at a baseline set by the clonal population structure. How fast LD decays depends on the recombination rate. BacGWASim shows this in two plots per run (`simulations/ld/`):
+In bacteria, linkage disequilibrium (LD) between two SNPs falls with the distance between them, mainly within the length of a recombination import, and then levels off at a baseline set by the clonal population structure. How fast LD decays depends on the recombination rate. BacGWASim draws the same LD plots for every simulation (`simulations/ld/`) and, with `BacGWASim ld`, for your own data:
 
 - `ld_plot.png`: r² between SNP pairs along the genome (the bar on top marks SNP positions).
 - `ld_stackplot.png`: for each distance bin, the proportion of SNP distances whose mean r² falls in each r² class (0–0.2, 0.2–0.4, 0.4–0.6, 0.6–1) (Due to the circular nature of the genome, at distances >10 kb the two SNPs could in fact be closer to each other, leading to a minor increase of LD for a portion of pairs).
+- `ld_decay_curve.png`: mean r² of SNP pairs against the distance between them (log scale), the usual LD-decay curve.
+- `ld_decay.csv`: one row per distance bin of the stacked plot: number of SNP pairs, mean r² of SNP pairs, and the share of each r² class.
 
-The three runs below differ only in the recombination rate (200 samples, all other parameters default):
+## Your own data
+
+```bash
+BacGWASim ld --vcf my_population.vcf.gz --output-dir ld_results
+```
+
+The VCF holds haploid SNP calls of your isolates against one reference genome (plain or bgzipped, e.g. from snippy-core or snp-sites). BacGWASim keeps biallelic SNPs with minor allele frequency ≥ `--ld-maf`, samples `--snp-limit` of them at random, computes r² between all sampled pairs with plink and draws the plots.
+
+| Option | Default | Description |
+|---|---|---|
+| `--vcf FILE` | required | VCF of haploid SNP calls (`.vcf` or `.vcf.gz`) |
+| `--output-dir DIR` | required | Folder for the plots and table |
+| `--ld-maf FLOAT` | 0.1 | Minimum minor allele frequency, in ]0, 0.5]; lower values give noisier r² |
+| `--snp-limit INT` | 1000 | Number of SNPs sampled for LD |
+| `--random-seed INT` | 1487 | Seed for the SNP sample |
+| `--contig NAME` | contig with most SNPs | Contig (chromosome) to use |
+| `--genome-length INT` | from the VCF header | Genome length (bp); else the last SNP position |
+| `--threads INT` | 1 | Threads for plink |
+
+With 1000 SNPs a run takes under a minute (0.5 GB memory). `ld_plot.png` draws one cell per SNP pair, so time and memory grow with the square of `--snp-limit` (2000 SNPs: about 2 minutes, 1.4 GB; 5000 SNPs: about 11 minutes, 8 GB). The stacked plot uses the mean r² of each distance and so changes with `--snp-limit`; the curve and the `mean_r2_pairs` column of `ld_decay.csv` do not, so use those to compare populations.
+
+**Example: *Streptococcus pneumoniae*.** 603 genomes from Massachusetts (SNPs against the Spn23F reference, about 2.2 Mb; data from the [pyseer tutorial](https://doi.org/10.6084/m9.figshare.7588832)):
+
+```bash
+BacGWASim ld --vcf snps.vcf.gz --output-dir ld_pneumo --threads 4
+```
+
+<img src="docs/images/ld_plot_spn.jpg" width="640" alt="LD plot, S. pneumoniae">
+
+<img src="docs/images/ld_stackplot_spn.png" width="640" alt="LD decay stacked plot, S. pneumoniae">
+
+<img src="docs/images/ld_decay_curve_spn.png" width="640" alt="LD decay curve, S. pneumoniae">
+
+LD is strong between SNPs less than about 1 kb apart and decays to a low baseline (mean r² about 0.05) by about 10 kb, the pattern of a frequently recombining species.
+
+## Simulations
+
+The plots are made for each simulation when `plot_ld: True` (default), from `snp_limit` SNPs with minor allele frequency ≥ `ld_maf` (see [Simulation parameters](#simulation-parameters)). The three runs below differ only in the recombination rate (200 samples, all other parameters default):
 
 ```bash
 BacGWASim --num-species 200 --recomb-rate 0.0001
@@ -209,11 +283,15 @@ BacGWASim --num-species 200 --recomb-rate 0.01
 
 <img src="docs/images/ld_stackplot_recomb0.0001.png" width="640" alt="LD decay stacked plot, recombination rate 0.0001">
 
+<img src="docs/images/ld_decay_curve_recomb0.0001.png" width="640" alt="LD decay curve, recombination rate 0.0001">
+
 **Moderate recombination (rate 0.001)**
 
 <img src="docs/images/ld_plot_recomb0.001.jpg" width="640" alt="LD plot, recombination rate 0.001">
 
 <img src="docs/images/ld_stackplot_recomb0.001.png" width="640" alt="LD decay stacked plot, recombination rate 0.001">
+
+<img src="docs/images/ld_decay_curve_recomb0.001.png" width="640" alt="LD decay curve, recombination rate 0.001">
 
 **High recombination (rate 0.01, default)**
 
@@ -221,7 +299,22 @@ BacGWASim --num-species 200 --recomb-rate 0.01
 
 <img src="docs/images/ld_stackplot_recomb0.01.png" width="640" alt="LD decay stacked plot, recombination rate 0.01">
 
+<img src="docs/images/ld_decay_curve_recomb0.01.png" width="640" alt="LD decay curve, recombination rate 0.01">
+
 With little recombination LD stays high across the whole genome; as the recombination rate increases, LD drops and is confined to SNPs only a few hundred base pairs apart.
+
+## Matching a simulation to your population
+
+To simulate a population with LD like yours, run `BacGWASim ld` on your data, simulate with a few values of `--recomb-rate` (and, if needed, `--mutation-rate`), and pick the run whose `mean_r2_pairs` in `ld_decay.csv` (or decay curve) is closest to yours, both at short distances and at the baseline:
+
+```python
+import pandas as pd
+
+real = pd.read_csv("ld_results/ld_decay.csv")
+sim = pd.read_csv("results_BacGWASim/simulations/ld/ld_decay.csv")
+both = real.merge(sim, on="distance_bin_kb", suffixes=("_real", "_sim"))
+print(both[["distance_bin_kb", "mean_r2_pairs_real", "mean_r2_pairs_sim"]])
+```
 
 # Verification
 
