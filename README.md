@@ -269,12 +269,33 @@ LD is strong between SNPs less than about 1 kb apart and decays to a low baselin
 
 ## Simulations
 
-The plots are made for each simulation when `plot_ld: True` (default), from `snp_limit` SNPs with minor allele frequency ≥ `ld_maf` (see [Simulation parameters](#simulation-parameters)). The three runs below differ only in the recombination rate (200 samples, all other parameters default):
+Every simulation makes the LD plots in `<output_dir>/simulations/ld/`. The three runs below differ only in the recombination rate (200 samples, all other parameters default) and reproduce the plots shown here:
 
 ```bash
-BacGWASim --num-species 200 --recomb-rate 0.0001
-BacGWASim --num-species 200 --recomb-rate 0.001
-BacGWASim --num-species 200 --recomb-rate 0.01
+BacGWASim --num-species 200 --recomb-rate 0.0001 --output-dir ld_recomb0.0001 --cores 4
+BacGWASim --num-species 200 --recomb-rate 0.001  --output-dir ld_recomb0.001  --cores 4
+BacGWASim --num-species 200 --recomb-rate 0.01   --output-dir ld_recomb0.01   --cores 4
+```
+
+LD plotting options (command line or config file):
+
+| Option | Config key | Default | Description |
+|---|---|---|---|
+| `--plot-ld BOOL` | `plot_ld` | True | Make the LD plots |
+| `--snp-limit INT` | `snp_limit` | 1000 | Number of SNPs sampled for LD (time and memory grow with its square) |
+| `--ld-maf FLOAT` | `ld_maf` | 0.1 | Minimum minor allele frequency of the SNPs used for LD |
+| `--random-seed INT` | `random_seed` | 1487 | Seed of the whole run, including the SNP sample |
+
+For example, more SNPs and a lower frequency cut-off:
+
+```bash
+BacGWASim --num-species 200 --recomb-rate 0.001 --snp-limit 2000 --ld-maf 0.05 --output-dir ld_dense
+```
+
+To re-plot a finished simulation with other settings without simulating again, give its VCF to `BacGWASim ld`:
+
+```bash
+BacGWASim ld --vcf ld_recomb0.01/simulations/genSim/sims_no_selection.vcf --output-dir ld_recomb0.01_replot --snp-limit 500 --ld-maf 0.05
 ```
 
 **Low recombination (rate 0.0001)**
